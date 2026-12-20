@@ -1,6 +1,8 @@
 //! Help → Check for updates: asks GitHub for the latest release, only on request.
 
+use std::path::Path;
 use std::sync::mpsc::{channel, Receiver};
+use std::{fs, io};
 
 use eframe::egui;
 
@@ -118,6 +120,49 @@ fn read(json: &str, current: &str) -> Result<Answer, String> {
     })
 }
 
+const DAY: u64 = 86_400;
+
+/// The user's saved answer to "check for updates automatically?".
+// Used from Task 2.
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub(crate) enum AutoCheck {
+    On,
+    Off,
+}
+
+/// `None` means not asked yet (or the file is damaged).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn load_answer(dir: &Path) -> Option<AutoCheck> {
+    match fs::read_to_string(dir.join("update-check")).ok()?.trim() {
+        "on" => Some(AutoCheck::On),
+        "off" => Some(AutoCheck::Off),
+        _ => None,
+    }
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn save_answer(dir: &Path, answer: AutoCheck) -> io::Result<()> {
+    fs::create_dir_all(dir)?;
+    let text = if answer == AutoCheck::On { "on" } else { "off" };
+    fs::write(dir.join("update-check"), text)
+}
+
+/// True when the last check is a day or more old, unreadable, or in the future.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn due(dir: &Path, now: u64) -> bool {
+    let last = fs::read_to_string(dir.join("update-checked"))
+        .ok()
+        .and_then(|text| text.trim().parse::<u64>().ok());
+    last.is_none_or(|last| now < last || now - last >= DAY)
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn mark_checked(dir: &Path, now: u64) -> io::Result<()> {
+    fs::create_dir_all(dir)?;
+    fs::write(dir.join("update-checked"), now.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -143,5 +188,39 @@ mod tests {
         assert!(read(&reply("dev-20261214"), "0.3.0").is_err());
         let foreign = r#"{"tag_name":"v9.0.0","html_url":"https://example.com/x"}"#;
         assert_eq!(read(foreign, "0.3.0").unwrap().url, None);
+    }
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("nebula-update-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    }
+
+    #[test]
+    fn answer_round_trips_and_damage_means_not_asked() {
+        let dir = temp("answer");
+        assert_eq!(load_answer(&dir), None);
+        save_answer(&dir, AutoCheck::On).unwrap();
+        assert_eq!(load_answer(&dir), Some(AutoCheck::On));
+        save_answer(&dir, AutoCheck::Off).unwrap();
+        assert_eq!(load_answer(&dir), Some(AutoCheck::Off));
+        for (text, want) in [("on\r\n", Some(AutoCheck::On)), ("yes", None), ("", None)] {
+            std::fs::write(dir.join("update-check"), text).unwrap();
+            assert_eq!(load_answer(&dir), want, "{text:?}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn due_once_a_day() {
+        let dir = temp("due");
+        assert!(due(&dir, 1000));
+        mark_checked(&dir, 1000).unwrap();
+        assert!(!due(&dir, 1000 + DAY - 1));
+        assert!(due(&dir, 1000 + DAY + 1));
+        assert!(due(&dir, 999));
+        std::fs::write(dir.join("update-checked"), "garbage").unwrap();
+        assert!(due(&dir, 1000));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
