@@ -29,6 +29,8 @@ pub(crate) struct UpdateCheck {
     pub(crate) auto: Option<Receiver<Result<Answer, String>>>,
     /// The per-user folder of the saved answer; `None` disables the feature.
     pub(crate) dir: Option<PathBuf>,
+    /// The saved answer, cached so the per-frame menu build never reads the disk.
+    pub(crate) auto_answer: Option<AutoCheck>,
 }
 
 const QUESTION: &str = "Nebula can ask GitHub once a day whether a newer version is out. \
@@ -73,14 +75,15 @@ impl UpdateCheck {
 
     /// True when the saved answer is "check automatically".
     pub(crate) fn auto_on(&self) -> bool {
-        self.dir.as_deref().and_then(load_answer) == Some(AutoCheck::On)
+        self.auto_answer == Some(AutoCheck::On)
     }
 
     /// Asks the first-launch question, or starts the daily check when allowed.
     pub(crate) fn launch(&mut self, ctx: &egui::Context, dir: Option<&Path>, now: u64) {
         let Some(dir) = dir else { return };
         self.dir = Some(dir.to_owned());
-        match load_answer(dir) {
+        self.auto_answer = load_answer(dir);
+        match self.auto_answer {
             None => self.asking = true,
             Some(AutoCheck::On) if due(dir, now) => self.start_auto(ctx, dir.to_owned(), now),
             Some(_) => {}
@@ -186,8 +189,11 @@ impl UpdateCheck {
             return;
         };
         // A folder that cannot be written disables the feature for the session.
-        if save_answer(&dir, choice).is_ok() && choice == AutoCheck::On {
-            self.start_auto(ctx, dir, unix_now());
+        if save_answer(&dir, choice).is_ok() {
+            self.auto_answer = Some(choice);
+            if choice == AutoCheck::On {
+                self.start_auto(ctx, dir, unix_now());
+            }
         }
     }
 }

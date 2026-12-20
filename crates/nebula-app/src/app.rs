@@ -2395,15 +2395,22 @@ impl NebulaApp {
             }
             Command::CheckUpdates => self.update_check.start(ctx),
             Command::ToggleUpdateCheck => {
-                use crate::update::{load_answer, save_answer, AutoCheck};
-                let saved = self.update_check.dir.as_deref().is_some_and(|dir| {
-                    let next = match load_answer(dir) {
-                        Some(AutoCheck::On) => AutoCheck::Off,
-                        _ => AutoCheck::On,
-                    };
-                    save_answer(dir, next).is_ok()
-                });
-                if !saved {
+                use crate::update::{save_answer, AutoCheck};
+                // Closes the first-launch dialog so a later "Not now" cannot undo this.
+                self.update_check.asking = false;
+                let next = if self.update_check.auto_on() {
+                    AutoCheck::Off
+                } else {
+                    AutoCheck::On
+                };
+                let saved = self
+                    .update_check
+                    .dir
+                    .as_deref()
+                    .is_some_and(|dir| save_answer(dir, next).is_ok());
+                if saved {
+                    self.update_check.auto_answer = Some(next);
+                } else {
                     self.edit_tool.message = Some("Could not save the setting".into());
                 }
             }
@@ -4774,6 +4781,7 @@ mod tests {
         save_answer(dir.path(), AutoCheck::Off).unwrap();
         let mut harness = app_harness();
         harness.state_mut().update_check.dir = Some(dir.path().to_owned());
+        harness.state_mut().update_check.asking = true;
         let ctx = harness.ctx.clone();
         let ticked = |harness: &egui_kittest::Harness<'_, super::NebulaApp>| {
             let model = harness.state().menu_model();
@@ -4790,6 +4798,7 @@ mod tests {
         harness
             .state_mut()
             .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert!(!harness.state().update_check.asking);
         assert_eq!(load_answer(dir.path()), Some(AutoCheck::On));
         assert_eq!(ticked(&harness), Some(Some(true)));
         let check = &harness.state().update_check;
