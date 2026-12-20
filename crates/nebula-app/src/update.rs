@@ -20,13 +20,13 @@ pub(crate) struct Answer {
 
 #[derive(Default)]
 pub(crate) struct UpdateCheck {
-    pending: Option<Receiver<Answer>>,
+    pub(crate) pending: Option<Receiver<Answer>>,
     answer: Option<Answer>,
     /// The first-launch question is open.
     pub(crate) asking: bool,
     /// A newer version found by the automatic check, shown in the status bar.
     pub(crate) notice: Option<Answer>,
-    auto: Option<Receiver<Result<Answer, String>>>,
+    pub(crate) auto: Option<Receiver<Result<Answer, String>>>,
     /// The per-user folder of the saved answer; `None` disables the feature.
     pub(crate) dir: Option<PathBuf>,
 }
@@ -69,6 +69,11 @@ impl UpdateCheck {
         });
         self.pending = Some(rx);
         self.answer = None;
+    }
+
+    /// True when the saved answer is "check automatically".
+    pub(crate) fn auto_on(&self) -> bool {
+        self.dir.as_deref().and_then(load_answer) == Some(AutoCheck::On)
     }
 
     /// Asks the first-launch question, or starts the daily check when allowed.

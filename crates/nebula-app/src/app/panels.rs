@@ -481,7 +481,11 @@ impl NebulaApp {
     fn menu_item(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, item: &MenuItem) {
         match item {
             MenuItem::Command(command) => {
-                let on = *command == Command::TogglePanelIcons && self.dock_icons;
+                let on = match command {
+                    Command::TogglePanelIcons => self.dock_icons,
+                    Command::ToggleUpdateCheck => self.update_check.auto_on(),
+                    _ => false,
+                };
                 self.menu_command(ui, ctx, *command, on, None);
             }
             MenuItem::Panels => {

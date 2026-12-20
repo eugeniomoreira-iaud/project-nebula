@@ -134,7 +134,11 @@ impl NebulaApp {
         };
         match item {
             MenuItem::Command(command) => {
-                let checked = (*command == Command::TogglePanelIcons).then_some(self.dock_icons);
+                let checked = match command {
+                    Command::TogglePanelIcons => Some(self.dock_icons),
+                    Command::ToggleUpdateCheck => Some(self.update_check.auto_on()),
+                    _ => None,
+                };
                 vec![self.menu_item_row(*command, command.label(), checked)]
             }
             MenuItem::Separator => vec![MenuRow::Separator],

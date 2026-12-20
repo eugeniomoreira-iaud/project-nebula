@@ -2394,6 +2394,19 @@ impl NebulaApp {
                 }
             }
             Command::CheckUpdates => self.update_check.start(ctx),
+            Command::ToggleUpdateCheck => {
+                use crate::update::{load_answer, save_answer, AutoCheck};
+                let saved = self.update_check.dir.as_deref().is_some_and(|dir| {
+                    let next = match load_answer(dir) {
+                        Some(AutoCheck::On) => AutoCheck::Off,
+                        _ => AutoCheck::On,
+                    };
+                    save_answer(dir, next).is_ok()
+                });
+                if !saved {
+                    self.edit_tool.message = Some("Could not save the setting".into());
+                }
+            }
             Command::TogglePanel(panel) => {
                 self.toggle_panel(panel);
                 self.layout_dirty = true;
@@ -4752,6 +4765,53 @@ mod tests {
         harness.run();
         assert_eq!(harness.state().tool, super::Tool::Measure);
         assert!(harness.state().update_check.asking);
+    }
+
+    #[test]
+    fn help_menu_toggle_flips_the_answer_without_checking() {
+        use crate::update::{load_answer, save_answer, AutoCheck};
+        let dir = temp_dir();
+        save_answer(dir.path(), AutoCheck::Off).unwrap();
+        let mut harness = app_harness();
+        harness.state_mut().update_check.dir = Some(dir.path().to_owned());
+        let ctx = harness.ctx.clone();
+        let ticked = |harness: &egui_kittest::Harness<'_, super::NebulaApp>| {
+            let model = harness.state().menu_model();
+            let help = model.iter().find(|menu| menu.title == "Help").unwrap();
+            help.rows.iter().find_map(|row| match row {
+                super::menu_model::MenuRow::Item {
+                    command: crate::commands::Command::ToggleUpdateCheck,
+                    checked,
+                    ..
+                } => Some(*checked),
+                _ => None,
+            })
+        };
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert_eq!(load_answer(dir.path()), Some(AutoCheck::On));
+        assert_eq!(ticked(&harness), Some(Some(true)));
+        let check = &harness.state().update_check;
+        assert!(check.pending.is_none() && check.auto.is_none());
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert_eq!(load_answer(dir.path()), Some(AutoCheck::Off));
+        assert_eq!(ticked(&harness), Some(Some(false)));
+    }
+
+    #[test]
+    fn help_menu_toggle_without_a_data_folder_says_so() {
+        let mut harness = app_harness();
+        let ctx = harness.ctx.clone();
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert_eq!(
+            harness.state().edit_tool.message.as_deref(),
+            Some("Could not save the setting")
+        );
     }
 
     #[test]
