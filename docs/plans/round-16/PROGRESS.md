@@ -1,9 +1,9 @@
 # Round 16 progress
 
 ```
-Round 16  🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜  1/3
+Round 16  🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜  2/3
 
-Plan 1    🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜  1/3
+Plan 1    🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜  2/3
 ```
 
 Plan 1: [automatic-update-check.md](automatic-update-check.md). Spec: [../../specs/round-16/automatic-update-check.md](../../specs/round-16/automatic-update-check.md).
@@ -14,11 +14,11 @@ Plan 1: [automatic-update-check.md](automatic-update-check.md). Spec: [../../spe
 - **Checks:** unit tests in `update.rs`.
 - [x] tests · [x] code · [x] commit
 
-### ⬜ Task 2: Launch check, first-launch dialog, status-bar notice
+### ✅ Task 2: Launch check, first-launch dialog, status-bar notice (312d71d, 320475a)
 
 - **You get:** the dialog on first launch, the daily check, the notice.
 - **Checks:** harness tests; no dialog under `--screenshot`.
-- [ ] tests · [ ] code · [ ] commit
+- [x] tests · [x] code · [x] commit
 
 ### ⬜ Task 3: Help menu toggle and docs
 
