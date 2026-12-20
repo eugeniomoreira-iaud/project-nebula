@@ -107,7 +107,7 @@ impl UpdateCheck {
         else {
             return;
         };
-        ui.label(format!("Nebula {tag} is available"));
+        ui.label(format!("Nebula {tag} is available ·"));
         ui.hyperlink_to("Download", url);
         if ui.small_button("×").clicked() {
             self.notice = None;
@@ -180,8 +180,8 @@ impl UpdateCheck {
         let (Some(choice), Some(dir)) = (choice, self.dir.clone()) else {
             return;
         };
-        let _ = save_answer(&dir, choice);
-        if choice == AutoCheck::On {
+        // A folder that cannot be written disables the feature for the session.
+        if save_answer(&dir, choice).is_ok() && choice == AutoCheck::On {
             self.start_auto(ctx, dir, unix_now());
         }
     }
@@ -379,5 +379,28 @@ mod tests {
         assert_eq!(newer.tag.as_deref(), Some("v9.0.0"));
         assert!(!due(&dir, 6));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_save_starts_no_check() {
+        use egui_kittest::kittest::Queryable;
+        let dir = temp("unwritable");
+        std::fs::write(&dir, "a file where the folder should be").unwrap();
+        let check = UpdateCheck {
+            asking: true,
+            dir: Some(dir.clone()),
+            ..Default::default()
+        };
+        let mut harness = egui_kittest::Harness::builder().build_state(
+            |ctx, check: &mut UpdateCheck| {
+                check.show(ctx);
+            },
+            check,
+        );
+        harness.run();
+        harness.get_by_label("Check automatically").click();
+        harness.run();
+        assert!(!harness.state().asking && harness.state().auto.is_none());
+        std::fs::remove_file(&dir).unwrap();
     }
 }
