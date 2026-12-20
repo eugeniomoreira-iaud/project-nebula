@@ -1,7 +1,6 @@
 # Automatic update check: spec
 
-Status: draft, 2026-12-20. Waits for the owner's answers to the open decisions
-below. Nothing in this spec has been executed.
+Status: approved 2026-12-20 with every default below.
 
 ## Why
 
