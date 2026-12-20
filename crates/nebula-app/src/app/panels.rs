@@ -2070,6 +2070,7 @@ impl NebulaApp {
     pub(super) fn status_bar(&mut self, ui: &mut egui::Ui, status: &str) {
         ui.horizontal(|ui| {
             ui.label(status);
+            self.update_check.notice_ui(ui);
             // While a selection is pending only its own job shows, so Cancel
             // never drops a committed edit meant as "stop refining".
             let shown = self.edit_tool.progress.filter(|(id, ..)| {
