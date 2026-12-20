@@ -75,8 +75,7 @@ desktop app converts, opens and renders clouds, and offers:
 - split, clone and merge.
 
 Most features are tested on synthetic data. Acceptance on real GPU hardware and
-on 2B+ point projects is still pending. Installers are not code-signed. Plans,
-progress and open items: [`docs/plans/README.md`](docs/plans/README.md).
+on 2B+ point projects is still pending. Installers are not code-signed.
 
 ## Architecture
 
@@ -87,9 +86,6 @@ Cargo workspace:
 | `nebula-core` | On-disk octree format (Potree 2.0 compatible), memory-mapped reader, converter from LAS/LAZ, E57, PLY |
 | `nebula-render` | wgpu renderer: LOD traversal, node streaming cache, eye-dome lighting, color modes |
 | `nebula-app` | egui application: multi-cloud scene, navigation, segment, clip, measure, transform |
-
-Specs live in `docs/specs/`, implementation plans in `docs/plans/`; finished rounds are under `done/`, superseded documents under `obsolete/`.
-Agent rules: [`AGENTS.md`](AGENTS.md).
 
 ## Formats
 
@@ -156,11 +152,8 @@ from there. Developers can still pass `--dev-log <file>` instead.
 ## AI-assisted development
 
 Nebula is developed with AI coding assistants (Anthropic's Claude Code and
-OpenAI's Codex) working from specifications and plans written and reviewed by
-the author. The author directs the design, reviews the changes and is
-responsible for the code, its tests and its results. The specifications and
-plans are kept in [`docs/specs/`](docs/specs/) and [`docs/plans/`](docs/plans/);
-the rules the assistants follow are in [`AGENTS.md`](AGENTS.md).
+OpenAI's Codex). The author directs the design, reviews the changes and is
+responsible for the code, its tests and its results.
 
 ## How to cite
 
