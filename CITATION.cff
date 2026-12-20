@@ -1,10 +1,25 @@
 cff-version: 1.2.0
 message: "If you use Nebula or any part of its code, please cite it."
-title: Nebula
+title: "Nebula: an out-of-core point cloud viewer and toolkit for cultural heritage documentation"
 type: software
 authors:
   - given-names: Eugênio
     family-names: Moreira
+    orcid: "https://orcid.org/0000-0001-8968-5533"
+    affiliation: "LInA, Institute of Architecture and Urbanism and Design, Federal University of Ceará"
 repository-code: "https://github.com/eugeniomoreira-iaud/project-nebula"
+url: "https://eugeniomoreira-iaud.github.io/project-nebula/"
+abstract: >-
+  Nebula is an out-of-core point cloud viewer and toolkit that stores clouds
+  on disk as a multi-resolution octree and streams them to the GPU on demand,
+  so that multi-billion-point heritage scans can be viewed and processed on a
+  laptop. It is developed at LInA (Federal University of Ceará) within the
+  DocumentaCE project.
+keywords:
+  - point cloud
+  - cultural heritage
+  - HBIM
+  - out-of-core rendering
+  - laser scanning
 license: Apache-2.0
 version: 0.6.5

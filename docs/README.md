@@ -2,6 +2,7 @@
 
 - **User manual:** [site/src](site/src/SUMMARY.md), published at <https://eugeniomoreira-iaud.github.io/project-nebula/>. [desktop-viewer.md](desktop-viewer.md) points there.
 - **Repository rules** (plans, specs, progress, gate): [AGENTS.md](../AGENTS.md), sections 7 and 8. Specs live in `specs/round-NN/`, plans in `plans/round-NN/`, one `PROGRESS.md` per round.
+- **Releasing:** [release/releasing.md](release/releasing.md).
 
 ## Specs, plans and status
 
@@ -14,7 +15,7 @@ Every spec and plan, what is done and what is still open: [plans/README.md](plan
 | [design/design-system.md](design/design-system.md) | Canonical design system (wins over the artifact boards) |
 | [design/divergences.md](design/divergences.md) | Log of app-versus-design differences and owner rulings |
 | [design/tool-icons.md](design/tool-icons.md) | Tool icons revision 2 (implemented, round 06 plan 02) |
-| [design/brand/](design/brand/) | Nebula mark SVGs, `nebula.ico`, `make_brand.py` |
+| [design/brand/](design/brand/) | Nebula mark SVGs, `nebula.ico`, `make_brand.py`; LInA, UFC and funder logos in `institutions/`, from `lina-ufc/lina-design-system` |
 
 ## Research and reference
 

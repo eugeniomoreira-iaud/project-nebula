@@ -1,72 +1,82 @@
-# Project Nebula
+# Nebula
 
-Fast, out-of-core point cloud viewer and toolkit. Built for multi-billion-point
-scans on a laptop.
+<p>
+  <a href="https://lina-ufc.com"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/institutions/lina-assinatura-en-lateral-creme.svg">
+    <img src="docs/design/brand/institutions/lina-assinatura-en-lateral-ferro.svg" alt="LInA, Laboratory of Information Modeling" height="56">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://www.ufc.br"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/institutions/ufc-brasao1-horizontal-branco.png">
+    <img src="docs/design/brand/institutions/ufc-brasao1-horizontal-cor.svg" alt="Federal University of Ceará" height="56">
+  </picture></a>
+</p>
 
-Nebula is a CloudCompare alternative with a different foundation: clouds live on
-disk as a multi-resolution octree and stream to the GPU on demand, so the
-dataset never has to fit in RAM or VRAM. Rust core, egui + wgpu interface.
+An out-of-core point cloud viewer and toolkit for cultural heritage
+documentation, built to handle multi-billion-point scans on a laptop.
+
+Nebula is an academic research project at [LInA, the Laboratory of Information
+Modeling: Art.Architecture.Environment](https://lina-ufc.com) of the Federal
+University of Ceará (UFC), Brazil, developed by Prof. Eugênio Moreira within,
+and funded by, the DocumentaCE project.
+
+Documentation: <https://eugeniomoreira-iaud.github.io/project-nebula/>
+
+## Research context
+
+Digital documentation of built heritage produces very large point clouds.
+Terrestrial laser scanning, SLAM, drone photogrammetry and close-range capture
+of ornamented elements are combined and registered into one dataset per
+building, and that dataset feeds cleaning, sections, segmentation,
+characterisation and Heritage BIM (HBIM). A single building easily reaches
+billions of points.
+
+The tools commonly used for this work, such as CloudCompare, load whole clouds
+into RAM and video memory, draw them without level of detail and run most
+operations on one thread. In practice this limits a workstation to a few
+hundred million points, so teams decimate, tile or split their data before they
+can look at it, and lose detail and time on the way.
+
+Nebula explores the opposite assumption: the cloud is bigger than memory.
+Clouds live on disk as a multi-resolution octree and stream to the GPU on
+demand, and processing uses every CPU core. The aim is to make the full
+dataset usable on the hardware a research lab or a heritage office already
+has.
+
+### DocumentaCE
+
+DocumentaCE is a digital documentation initiative for the built heritage of the
+state of Ceará, Brazil, carried out since 2022 under the *Cientista Chefe da
+Cultura* programme with support from SECULT-CE and FUNCAP and technical support
+from IPHAN. Its point cloud processing workflow (registration, cleaning,
+sections, segmentation) is the setting that motivates Nebula's features and
+the scale it is designed for. Nebula is developed independently of any
+heritage site or dataset; nothing in its core is specific to heritage.
 
 ## Goals
 
 1. **Render** billions of points smoothly on an RTX-class laptop.
 2. **Open** huge files in milliseconds after a one-time conversion.
-3. **Process** with every core and the GPU: subsample, normals, distances, registration.
-
-Documentation: <https://eugeniomoreira-iaud.github.io/project-nebula/>
-
-Domain focus: terrestrial laser scanning and photogrammetry for heritage
-documentation (HBIM), but nothing in the core is heritage-specific.
+3. **Process** with every core and the GPU: subsampling, normals, distances,
+   registration, classification.
 
 ## Status
 
-Round 01 (`nebula-core`: format, reader, converter, `nebula-convert` CLI) is
-complete. Round 02 (desktop viewer: `nebula-render`, `nebula-app`) is near
-complete: the viewer opens, converts and renders clouds with navigation, a view
-cube, eye-dome lighting, transform, clip, inspect and measure tools, undo/redo,
-and scene save/open. Acceptance evidence on real GPU hardware is pending; see
-[`docs/round-02-acceptance.md`](docs/round-02-acceptance.md). Progress:
-[`docs/plans/round-02/PROGRESS.md`](docs/plans/round-02/PROGRESS.md). Usage:
-[`docs/desktop-viewer.md`](docs/desktop-viewer.md).
+Nebula is research software under active development (version 0.6). The
+desktop app converts, opens and renders clouds, and offers:
 
-Rounds 03 to 05 add the editing and registration workflows for v0.2.0. Round 03
-adds point classes and non-destructive edits (lasso, plane and filter selections
-that move points into named deleted layers), LAS/LAZ export of the edited clouds
-and a processing report. Round 04 brings the interface to the design system
-([`docs/design/design-system.md`](docs/design/design-system.md)). Round 05 adds
-registration: Align by pairs aligns one cloud to another from picked point
-pairs, and Fine align (ICP) refines the result with a multi-level ICP on the shared part,
-and lets you review the result (with charts and a residual colour map) before
-you apply it as one undo step. A registration report records the pairs, the
-refinement and the charts. Registration is tested on synthetic scenes;
-acceptance on a 2B+ point project and on real GPU hardware is still pending. Progress: [`docs/plans/done/round-05/PROGRESS.md`](docs/plans/done/round-05/PROGRESS.md).
+- navigation, clipping, sections, measurement and transforms, with undo;
+- point classes and non-destructive edits (lasso, plane and filter
+  selections), LAS/LAZ export and processing reports;
+- registration by point pairs and automatic fine alignment (ICP);
+- orthophoto export, georeferencing, saved views and camera paths;
+- cloud-to-cloud and M3C2 distances, plane fitting and geometric features;
+- ground, height above ground, vegetation, contour and plane classification;
+- split, clone and merge.
 
-Rounds 06 to 09 are complete: grouped tools and dockable panels, orthophoto
-export and georeferencing (06); render looks, saved views and camera paths (07);
-analysis, with cloud-to-cloud and M3C2 distances and plane fitting (08);
-classification, with ground, height above ground, vegetation, contours and plane
-segmentation (09). Owner checks on real hardware and 2B+ point projects are
-still pending.
-
-Round 10 makes Fine align automatic: by default it picks its own
-start distance and sample size, in passes. Progress:
-[`docs/plans/done/round-10/PROGRESS.md`](docs/plans/done/round-10/PROGRESS.md).
-
-Round 11 adds geometric features for v0.4.0: Analyse > Geometric features
-computes planarity, linearity, verticality, roughness, dip, dip direction and
-nine more per-point features over a radius and keeps each as a scalar field.
-Scalar fields gain colour ramps and Hide outside range. Progress:
-[`docs/plans/done/round-11/PROGRESS.md`](docs/plans/done/round-11/PROGRESS.md).
-
-Round 12 adds Split, Clone and Merge for v0.5.0: Split by class, by scalar
-range and by source turn a cloud into parts; Merge writes two or more clouds
-into one new cache that keeps every field and a Source field. Progress:
-[`docs/plans/round-12/PROGRESS.md`](docs/plans/round-12/PROGRESS.md).
-
-Known limits in v0.5.0: the macOS checks
-([checklist](docs/release/v0.3.0-mac-checklist.md), sections 2 to 5) are not
-done; vegetation classification runs below its speed target, and ground
-classification does on clouds near 1 M points; Merge and Split by source were tested headless only, not yet by hand in the app; installers are not code-signed.
+Most features are tested on synthetic data. Acceptance on real GPU hardware and
+on 2B+ point projects is still pending. Installers are not code-signed. Plans,
+progress and open items: [`docs/plans/README.md`](docs/plans/README.md).
 
 ## Architecture
 
@@ -81,13 +91,6 @@ Cargo workspace:
 Specs live in `docs/specs/`, implementation plans in `docs/plans/`; finished rounds are under `done/`, superseded documents under `obsolete/`.
 Agent rules: [`AGENTS.md`](AGENTS.md).
 
-## Why not CloudCompare
-
-CloudCompare loads whole clouds into RAM and VRAM, renders through OpenGL point
-sprites without level of detail, and runs most operations on one thread. That
-caps practical datasets around a few hundred million points on a workstation.
-Nebula starts from the opposite assumption: the cloud is bigger than memory.
-
 ## Formats
 
 Input: LAS/LAZ, E57, PLY (binary and ASCII). Attributes: position, RGB,
@@ -96,25 +99,7 @@ intensity, optional normals, arbitrary extra scalars.
 Native storage: Potree 2.0 octree directory (`metadata.json`, `hierarchy.bin`,
 `octree.bin`). Output opens directly in the Potree web viewer.
 
-## Building
-
-The core library declares Rust 1.85. The desktop crates and their direct graphics
-dependencies declare Rust 1.88. The current workspace lockfile is tested with
-Rust 1.100.1, pinned in `rust-toolchain.toml`; this does not establish a
-workspace-wide minimum supported version.
-
-```
-cargo build --locked --release
-```
-
-The viewer executable is `target/release/nebula-app.exe` (Windows release builds
-open no console window). Run it by double-clicking it, or with:
-
-```
-cargo run --release -p nebula-app
-```
-
-## Installing a test build
+## Installing
 
 Download an installer from the repository's GitHub Releases page:
 
@@ -137,37 +122,89 @@ Builds are not code-signed, so the operating system warns on first launch:
   xattr -dr com.apple.quarantine /Applications/Nebula.app
   ```
 
-### Debug mode
+## Building
 
-Turn on **Debug mode** in the status bar to record a usage log (events and
-per-frame timings, JSON Lines) for each session. The setting persists across
-restarts. Each log starts with the app version, operating system, CPU, memory
+The core library declares Rust 1.85. The desktop crates and their direct graphics
+dependencies declare Rust 1.88. The current workspace lockfile is tested with
+Rust 1.100.1, pinned in `rust-toolchain.toml`; this does not establish a
+workspace-wide minimum supported version.
+
+```
+cargo build --locked --release
+```
+
+The viewer executable is `target/release/nebula-app.exe` (Windows release builds
+open no console window). Run it by double-clicking it, or with:
+
+```
+cargo run --release -p nebula-app
+```
+
+## Feedback
+
+Issues are open for bug reports, questions and suggestions. The project does
+not accept code contributions for now.
+
+When reporting a problem, turn on **Debug mode** in the status bar first. It
+records a usage log (events and per-frame timings, JSON Lines) for each
+session, and the setting persists across restarts. Each log starts with the app version, operating system, CPU, memory
 and graphics adapter. The folder button next to the switch opens the log
 folder: `%LOCALAPPDATA%\Nebula\logs` on Windows,
 `~/Library/Application Support/Nebula/logs` on macOS. Send the `.jsonl` files
 from there. Developers can still pass `--dev-log <file>` instead.
 
-## Releasing
+## AI-assisted development
 
-1. Set `version` in the root `Cargo.toml` (`[workspace.package]`) and commit on
-   `main`.
-2. Tag and push the same version:
+Nebula is developed with AI coding assistants (Anthropic's Claude Code and
+OpenAI's Codex) working from specifications and plans written and reviewed by
+the author. The author directs the design, reviews the changes and is
+responsible for the code, its tests and its results. The specifications and
+plans are kept in [`docs/specs/`](docs/specs/) and [`docs/plans/`](docs/plans/);
+the rules the assistants follow are in [`AGENTS.md`](AGENTS.md).
 
-   ```
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
+## How to cite
 
-`.github/workflows/release.yml` checks the tag against the crate version, builds
-the Windows installer and portable zip and the universal macOS `.dmg`, and
-publishes them to a GitHub Release named after the tag.
+If you use Nebula in research or published work, please cite it. GitHub's
+**Cite this repository** button reads [`CITATION.cff`](CITATION.cff).
+
+> Moreira, E. (2026). *Nebula: an out-of-core point cloud viewer and toolkit
+> for cultural heritage documentation* (Version 0.6.5) [Computer software].
+> LInA, Federal University of Ceará. https://github.com/eugeniomoreira-iaud/project-nebula
+
+## Author
+
+Prof. Eugênio Moreira ([ORCID 0000-0001-8968-5533](https://orcid.org/0000-0001-8968-5533)),
+LInA, Institute of Architecture and Urbanism and Design (IAUD), Federal
+University of Ceará.
+
+## Acknowledgements
+
+Nebula is developed within, and funded by, the DocumentaCE project, under the
+*Cientista Chefe da Cultura* programme of the State of Ceará, with support from
+SECULT-CE and FUNCAP.
+
+<p>
+  <a href="https://lina-ufc.com"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/institutions/documenta-ce-completo-branco.svg">
+    <img src="docs/design/brand/institutions/documenta-ce-completo-cor.svg" alt="DocumentaCE" height="56">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://www.secult.ce.gov.br"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/institutions/cientista-chefe-horizontal-branco-sobre-grafite.svg">
+    <img src="docs/design/brand/institutions/cientista-chefe-horizontal-cor.svg" alt="Cientista Chefe: Cultura, Inovação e Inclusão Social no Ceará" height="56">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://www.funcap.ce.gov.br"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/institutions/funcap-cor-sobre-branco.png">
+    <img src="docs/design/brand/institutions/funcap-horizontal-cor.png" alt="FUNCAP" height="56">
+  </picture></a>
+</p>
 
 ## License
 
 [Apache License 2.0](LICENSE). You may use, change and sell the code. If you
 redistribute it, or a modified version, keep the attribution in [NOTICE](NOTICE).
-If you use it in research or published work, please cite it (see
-[CITATION.cff](CITATION.cff)); the citation is a request, not a licence term.
+Citing the work is a request, not a licence term.
 
 ## Third-party fonts
 
