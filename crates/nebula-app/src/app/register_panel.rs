@@ -1,6 +1,7 @@
 //! The two registration tools: Align by pairs' floating dialog, Fine align's
 //! panel and step bar, their Show control and frame-loop glue.
 
+use crate::commands::COMMAND_KEY;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -374,7 +375,7 @@ impl NebulaApp {
             // The command is done: close it. The tool change clears the message.
             self.set_tool(Tool::Navigate);
             self.applied_over = Some(self.scene.selection);
-            self.edit_tool.message = Some(format!("Applied to {name}. Ctrl Z undoes it."));
+            self.edit_tool.message = Some(format!("Applied to {name}. {COMMAND_KEY} Z undoes it."));
         }
     }
 
@@ -596,7 +597,7 @@ impl NebulaApp {
             self.set_tool(Tool::Navigate);
             self.applied_over = Some(self.scene.selection);
             self.edit_tool.message = Some(format!(
-                "Applied to {name}. Ctrl Z undoes it · Shift R refines it."
+                "Applied to {name}. {COMMAND_KEY} Z undoes it · Shift R refines it."
             ));
         }
     }
@@ -1270,6 +1271,7 @@ fn cloud_combo(
 
 #[cfg(test)]
 mod tests {
+    use crate::commands::COMMAND_KEY;
     use std::path::Path;
     use std::time::{Duration, Instant};
 
@@ -1477,7 +1479,10 @@ mod tests {
         assert!(shift.distance(DVec3::new(-0.5, 0.0, 0.0)) < 1e-9, "{shift}");
         assert_eq!(
             app.edit_tool.message.as_deref(),
-            Some("Applied to cloud 2. Ctrl Z undoes it · Shift R refines it.")
+            Some(
+                format!("Applied to cloud 2. {COMMAND_KEY} Z undoes it · Shift R refines it.")
+                    .as_str()
+            )
         );
         // The command closes: back to Navigate, with a fresh one-view session kept.
         let next = app.align.as_ref().unwrap();
@@ -1926,7 +1931,7 @@ mod tests {
         }
         assert_eq!(
             app.edit_tool.message.as_deref(),
-            Some("Applied to cloud 2. Ctrl Z undoes it.")
+            Some(format!("Applied to cloud 2. {COMMAND_KEY} Z undoes it.").as_str())
         );
         assert_eq!(step(&harness), Step::Clouds);
 

@@ -16,8 +16,8 @@ use super::{
 use crate::analysis::{histogram_range, stored_fields, HAG_CLAMP, HAG_FIELD};
 use crate::cloud_tree::{DropAt, Folder, FolderId, NodeRef, TreeNode};
 use crate::commands::{
-    filter_commands, group_of, next_in_group, Command, MenuItem, RailGroup, DIAGNOSTICS, KEYED,
-    MENUS, RAIL_GROUPS,
+    filter_commands, group_of, next_in_group, Command, MenuItem, RailGroup, COMMAND_KEY,
+    DIAGNOSTICS, KEYED, MENUS, RAIL_GROUPS,
 };
 use crate::handles::TransformMode;
 use crate::health::Health;
@@ -1159,7 +1159,7 @@ impl NebulaApp {
                                 let row = ui
                                     .add(egui::Label::new(name).truncate().sense(egui::Sense::click()))
                                     .on_hover_text(format!(
-                                        "{}\n{} points\n{}\nShift or Ctrl click adds or removes · double-click fits · right-click for more",
+                                        "{}\n{} points\n{}\nShift or {COMMAND_KEY} click adds or removes · double-click fits · right-click for more",
                                         cloud.name,
                                         cloud.metadata.points,
                                         cloud.output_path.display()
@@ -1470,7 +1470,7 @@ impl NebulaApp {
                         let row = ui
                             .add(egui::Label::new(name).truncate().sense(egui::Sense::click()))
                             .on_hover_text(format!(
-                                "{}\nClick selects its clouds · Shift or Ctrl click adds or removes · double-click renames · right-click for more",
+                                "{}\nClick selects its clouds · Shift or {COMMAND_KEY} click adds or removes · double-click renames · right-click for more",
                                 folder.name
                             ));
                         if row.double_clicked() {
@@ -1661,10 +1661,10 @@ impl NebulaApp {
             let state = self.split_state();
             if ui
                 .add_enabled(state.is_ok(), egui::Button::new("Split"))
-                .on_hover_text(
+                .on_hover_text(format!(
                     "Move the selected points into a new cloud on the same cache: they are \
-                     deleted here and no file is written (Ctrl+Z undoes both)",
-                )
+                     deleted here and no file is written ({COMMAND_KEY} Z undoes both)",
+                ))
                 .on_disabled_hover_text(state.err().unwrap_or_default())
                 .clicked()
             {

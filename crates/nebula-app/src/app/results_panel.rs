@@ -1,6 +1,7 @@
 //! The Results tab: one row per registration, section, analysis run or the
 //! georeference, oldest first.
 
+use crate::commands::COMMAND_KEY;
 use eframe::egui;
 
 use super::{format_count, NebulaApp};
@@ -465,7 +466,7 @@ impl NebulaApp {
             let title = row_text(&self.scene, ResultRow::Analysis(id)).map(|text| text.0);
             if let (Some(title), true) = (title, self.scene.remove_run(id)) {
                 self.edit_tool.message = Some(format!(
-                    "Removed \u{201c}{title}\u{201d}. Ctrl Z restores it."
+                    "Removed \u{201c}{title}\u{201d}. {COMMAND_KEY} Z restores it."
                 ));
             }
         }
@@ -955,7 +956,10 @@ mod tests {
         assert!(app.scene.analysis.shown.is_empty());
         assert_eq!(
             app.edit_tool.message.as_deref(),
-            Some("Removed \u{201c}Test · Cloud 1\u{201d}. Ctrl Z restores it.")
+            Some(
+                format!("Removed \u{201c}Test · Cloud 1\u{201d}. {COMMAND_KEY} Z restores it.")
+                    .as_str()
+            )
         );
         let scene = &mut harness.state_mut().scene;
         assert!(scene.undo());

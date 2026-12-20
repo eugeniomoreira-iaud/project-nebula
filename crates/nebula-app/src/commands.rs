@@ -205,6 +205,10 @@ impl Command {
             Self::CommandPalette => (Modifiers::COMMAND, Key::K),
             Self::KeyboardShortcuts => (Modifiers::COMMAND, Key::Slash),
             Self::Undo => (Modifiers::COMMAND, Key::Z),
+            // macOS redoes with Cmd Shift Z; Cmd Y is not the convention there.
+            Self::Redo if cfg!(target_os = "macos") => {
+                (Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
+            }
             Self::Redo => (Modifiers::COMMAND, Key::Y),
             Self::DeleteSelection => (Modifiers::NONE, Key::Delete),
             Self::AssignLastClass => (Modifiers::NONE, Key::Enter),
@@ -241,7 +245,8 @@ impl Command {
             Self::CommandPalette => command_key!("K"),
             Self::KeyboardShortcuts => command_key!("/"),
             Self::Undo => command_key!("Z"),
-            Self::Redo => command_key!("Y"),
+            Self::Redo if cfg!(target_os = "macos") => "Cmd Shift Z",
+            Self::Redo => "Ctrl Y",
             Self::DeleteSelection => "Del",
             Self::AssignLastClass => "Enter",
             Self::SelectAll => command_key!("A"),

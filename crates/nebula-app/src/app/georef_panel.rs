@@ -1,5 +1,6 @@
 //! The Georeference tool's Control points panel and picking.
 
+use crate::commands::COMMAND_KEY;
 use std::path::Path;
 
 use eframe::egui;
@@ -271,8 +272,8 @@ impl NebulaApp {
         if apply {
             let session = self.georef.as_ref().expect("checked above");
             self.edit_tool.message = Some(match session.apply(&mut self.scene) {
-                Ok(1) => "Georeferenced 1 cloud. Ctrl Z undoes it.".to_owned(),
-                Ok(n) => format!("Georeferenced {n} clouds. Ctrl Z undoes it."),
+                Ok(1) => format!("Georeferenced 1 cloud. {COMMAND_KEY} Z undoes it."),
+                Ok(n) => format!("Georeferenced {n} clouds. {COMMAND_KEY} Z undoes it."),
                 Err(error) => error,
             });
             self.scene.fit_all(self.viewport);
@@ -283,6 +284,7 @@ impl NebulaApp {
 
 #[cfg(test)]
 mod tests {
+    use crate::commands::COMMAND_KEY;
     use egui_kittest::kittest::Queryable;
 
     use crate::app::{Panel, Tool};
@@ -426,7 +428,7 @@ mod tests {
         harness.run();
         assert_eq!(
             harness.state().edit_tool.message.as_deref(),
-            Some("Georeferenced 2 clouds. Ctrl Z undoes it.")
+            Some(format!("Georeferenced 2 clouds. {COMMAND_KEY} Z undoes it.").as_str())
         );
     }
 

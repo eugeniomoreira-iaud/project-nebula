@@ -1,5 +1,6 @@
 //! A part: a cloud that shares another cloud's cache, limited to a point mask.
 
+use crate::commands::COMMAND_KEY;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -203,7 +204,7 @@ impl NebulaApp {
     pub(super) fn split_failed(&mut self, new: &NewPart, why: &str) {
         if new.join.is_some() {
             self.transient_error = Some(format!(
-                "Split failed: {why}. The points stay deleted; Ctrl+Z restores them."
+                "Split failed: {why}. The points stay deleted; {COMMAND_KEY} Z restores them."
             ));
         }
     }

@@ -1,6 +1,7 @@
 //! The Merge command and dialog: two or more clouds become one new cache,
 //! written by a job (`merge_job`).
 
+use crate::commands::COMMAND_KEY;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -539,7 +540,7 @@ impl NebulaApp {
         } else {
             EditCommand::Group(vec![added, EditCommand::HideClouds { keys: hidden }])
         });
-        self.edit_tool.message = Some("Merged. Originals are hidden · Ctrl Z".to_owned());
+        self.edit_tool.message = Some(format!("Merged. Originals are hidden · {COMMAND_KEY} Z"));
         self.forget_error_after_ready();
     }
 }
@@ -919,7 +920,7 @@ mod tests {
         assert_eq!(app.scene.tree.order(), ids);
         assert_eq!(
             app.edit_tool.message.as_deref(),
-            Some("Merged. Originals are hidden · Ctrl Z")
+            Some(format!("Merged. Originals are hidden · {COMMAND_KEY} Z").as_str())
         );
         assert_eq!(app.scene.history.undo_len(), 1);
         assert!(app.merge.is_none() && !app.jobs.contains_key(&MERGE_JOB));

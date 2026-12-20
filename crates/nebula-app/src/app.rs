@@ -1,3 +1,4 @@
+use crate::commands::COMMAND_KEY;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
@@ -3065,10 +3066,10 @@ impl NebulaApp {
             }
             Tool::Transform => match self.handles.mode {
                 crate::handles::TransformMode::Move => {
-                    "Drag an arrow to move · Ctrl snaps to 0.1 · Esc cancels"
+                    format!("Drag an arrow to move · {COMMAND_KEY} snaps to 0.1 · Esc cancels")
                 }
                 crate::handles::TransformMode::Rotate => {
-                    "Drag a ring to rotate · Ctrl snaps to 5° · Esc cancels"
+                    format!("Drag a ring to rotate · {COMMAND_KEY} snaps to 5° · Esc cancels")
                 }
             }
             .to_owned(),
@@ -4015,6 +4016,7 @@ fn nebula_core_bounds() -> Aabb {
 
 #[cfg(test)]
 mod tests {
+    use crate::commands::COMMAND_KEY;
     #[test]
     fn capture_retries_then_gives_up() {
         use super::{capture_step, Capture};
@@ -4283,11 +4285,11 @@ mod tests {
         for (mode, hint) in [
             (
                 TransformMode::Move,
-                "Drag an arrow to move · Ctrl snaps to 0.1 · Esc cancels",
+                format!("Drag an arrow to move · {COMMAND_KEY} snaps to 0.1 · Esc cancels"),
             ),
             (
                 TransformMode::Rotate,
-                "Drag a ring to rotate · Ctrl snaps to 5° · Esc cancels",
+                format!("Drag a ring to rotate · {COMMAND_KEY} snaps to 5° · Esc cancels"),
             ),
         ] {
             app.handles.mode = mode;

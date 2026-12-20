@@ -1,6 +1,7 @@
 //! The History panel's body, the cloud matrix dialog and the history
 //! CSV export.
 
+use crate::commands::COMMAND_KEY;
 use std::path::Path;
 
 use eframe::egui;
@@ -121,7 +122,7 @@ impl NebulaApp {
                     .add_enabled(!current, egui::Button::new("Revert to here"))
                     .on_disabled_hover_text("This is the current step");
                 let revert = revert.on_hover_text(format!(
-                    "Moves {name} back to this step and drops the later steps. Ctrl Z restores them."
+                    "Moves {name} back to this step and drops the later steps. {COMMAND_KEY} Z restores them."
                 ));
                 if revert.clicked() {
                     act = Some(Act::Revert(index));
@@ -157,7 +158,7 @@ impl NebulaApp {
             Act::Revert(i) => match self.scene.revert_transform(key, i) {
                 Ok(true) => {
                     self.edit_tool.message = Some(format!(
-                        "Reverted {name} to step {}. Ctrl Z undoes it.",
+                        "Reverted {name} to step {}. {COMMAND_KEY} Z undoes it.",
                         i + 1
                     ));
                 }
@@ -247,8 +248,9 @@ impl NebulaApp {
         match result {
             Ok(name) => {
                 self.matrix = None;
-                self.edit_tool.message =
-                    Some(format!("Applied the matrix to {name}. Ctrl Z undoes it."));
+                self.edit_tool.message = Some(format!(
+                    "Applied the matrix to {name}. {COMMAND_KEY} Z undoes it."
+                ));
                 Ok(())
             }
             Err(error) => {
@@ -457,7 +459,7 @@ mod tests {
         assert_eq!(harness.state().scene.steps(2).len(), 2);
         assert_eq!(
             harness.state().edit_tool.message.as_deref(),
-            Some("Reverted cloud 2 to step 2. Ctrl Z undoes it.")
+            Some(format!("Reverted cloud 2 to step 2. {COMMAND_KEY} Z undoes it.").as_str())
         );
         harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::Z);
         harness.run();

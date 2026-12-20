@@ -155,6 +155,7 @@ impl NebulaApp {
 
 #[cfg(test)]
 pub(super) mod tests {
+    use crate::commands::COMMAND_KEY;
     use std::sync::Arc;
 
     use nebula_core::edits::{Members, SelectOp};
@@ -362,7 +363,9 @@ pub(super) mod tests {
         assert_eq!(app.scene.clouds.len(), 1);
         let error = app.current_error().unwrap();
         assert!(error.starts_with("Split failed: "), "{error}");
-        assert!(error.ends_with(". The points stay deleted; Ctrl+Z restores them."));
+        assert!(error.ends_with(&format!(
+            ". The points stay deleted; {COMMAND_KEY} Z restores them."
+        )));
         let state = app.scene.edits.get(deletion).unwrap().state;
         assert_eq!(state, LayerState::Active);
     }
