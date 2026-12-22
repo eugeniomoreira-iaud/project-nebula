@@ -42,7 +42,9 @@ impl NebulaApp {
         let welcome = job.is_none()
             && self.unresolved_clouds.is_empty()
             && self.scene_load.is_none()
-            && self.replacing.is_none();
+            && self.replacing.is_none()
+            // The first-launch update question sits where the card would.
+            && !self.update_check.asking;
         if job.is_none() && !welcome {
             return;
         }

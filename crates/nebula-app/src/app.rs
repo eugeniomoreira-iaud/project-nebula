@@ -4514,6 +4514,19 @@ mod tests {
     }
 
     #[test]
+    fn update_question_hides_the_welcome_card() {
+        use egui_kittest::kittest::Queryable;
+        let mut harness = app_harness();
+        harness.state_mut().startup_error = None;
+        harness.state_mut().update_check.asking = true;
+        harness.run();
+        assert!(harness.query_by_label("Drop scans here").is_none());
+        harness.state_mut().update_check.asking = false;
+        harness.run();
+        assert!(harness.query_by_label("Drop scans here").is_some());
+    }
+
+    #[test]
     fn error_toast_offers_destination() {
         use crate::open_jobs::{OpenError, OpenErrorKind};
         use egui_kittest::kittest::Queryable;
