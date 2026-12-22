@@ -161,7 +161,7 @@ If you use Nebula in research or published work, please cite it. GitHub's
 **Cite this repository** button reads [`CITATION.cff`](CITATION.cff).
 
 > Moreira, E. (2026). *Nebula: an out-of-core point cloud viewer and toolkit
-> for cultural heritage documentation* (Version 0.6.6) [Computer software].
+> for cultural heritage documentation* (Version 0.6.7) [Computer software].
 > LInA, Federal University of Ceará. https://github.com/eugeniomoreira-iaud/project-nebula
 
 ## Author
