@@ -94,6 +94,7 @@ pub enum Command {
     ToggleDebugMode,
     OpenLogFolder,
     CheckUpdates,
+    ToggleUpdateCheck,
     /// Closes an open panel, else opens it.
     TogglePanel(Panel),
     TogglePanelIcons,
@@ -186,6 +187,7 @@ impl Command {
             Self::ToggleDebugMode => "Debug mode".into(),
             Self::OpenLogFolder => "Open log folder".into(),
             Self::CheckUpdates => "Check for updates…".into(),
+            Self::ToggleUpdateCheck => "Check for updates at startup".into(),
             // The palette says Show or Hide.
             Self::TogglePanel(panel) => panel.name().into(),
             Self::TogglePanelIcons => "Collapse panels to icons".into(),
@@ -525,6 +527,7 @@ pub const MENUS: &[Menu] = &[
             I(C::FiltersGuide),
             S,
             I(C::CheckUpdates),
+            I(C::ToggleUpdateCheck),
             MenuItem::Diagnostics,
         ],
     },
@@ -855,6 +858,7 @@ mod tests {
             C::SplitByClass => 55,
             C::MergeClouds => 56,
             C::FindClutter => 57,
+            C::ToggleUpdateCheck => 58,
         }
     }
 
@@ -918,6 +922,7 @@ mod tests {
             C::TogglePanelIcons,
             C::ResetLayout,
             C::CheckUpdates,
+            C::ToggleUpdateCheck,
         ];
         let tools = [
             Tool::Navigate,
@@ -940,7 +945,7 @@ mod tests {
                 assert!(KEYED.contains(&command), "{command:?} missing from KEYED");
             }
         }
-        assert_eq!(seen.len(), 57);
+        assert_eq!(seen.len(), 58);
     }
 
     #[test]
@@ -1015,6 +1020,7 @@ mod tests {
             C::TogglePanelIcons,
             C::ResetLayout,
             C::CheckUpdates,
+            C::ToggleUpdateCheck,
         ];
         let mut listed: Vec<Command> = MENUS
             .iter()

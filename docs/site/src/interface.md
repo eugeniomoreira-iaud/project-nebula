@@ -31,7 +31,7 @@ use **Open cloud…** or **Open scene…**.
 | Filters | Statistical, Radius, Small-cluster, Ground (cloth simulation), Height above ground, Vegetation |
 | Tools | Navigate, Lasso select, Plane, Clip box, Section, Transform, Move, Rotate, Measure, Distance, Polyline, Area, Height, Inspect, Align by pairs, Fine align (ICP), Georeference, Render |
 | Window | One row per panel, Collapse panels to icons, Reset layout |
-| Help | Command palette, Keyboard shortcuts, Filters guide…, Check for updates…, Diagnostics |
+| Help | Command palette, Keyboard shortcuts, Filters guide…, Check for updates…, Check for updates at startup, Diagnostics |
 
 On macOS the menus (plus Window and Help) are in the system menu bar at the
 top of the screen, so they also work in full screen; the in-window bar keeps

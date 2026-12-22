@@ -481,7 +481,11 @@ impl NebulaApp {
     fn menu_item(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, item: &MenuItem) {
         match item {
             MenuItem::Command(command) => {
-                let on = *command == Command::TogglePanelIcons && self.dock_icons;
+                let on = match command {
+                    Command::TogglePanelIcons => self.dock_icons,
+                    Command::ToggleUpdateCheck => self.update_check.auto_on(),
+                    _ => false,
+                };
                 self.menu_command(ui, ctx, *command, on, None);
             }
             MenuItem::Panels => {
@@ -2070,6 +2074,7 @@ impl NebulaApp {
     pub(super) fn status_bar(&mut self, ui: &mut egui::Ui, status: &str) {
         ui.horizontal(|ui| {
             ui.label(status);
+            self.update_check.notice_ui(ui);
             // While a selection is pending only its own job shows, so Cancel
             // never drops a committed edit meant as "stop refining".
             let shown = self.edit_tool.progress.filter(|(id, ..)| {

@@ -15,9 +15,18 @@ Nebula draws on the graphics card, so keep its drivers up to date.
 ## Updating
 
 **Help > Check for updates…** asks GitHub for the latest release and, when it
-is newer than yours, links to its download page. Nebula checks only when you
-choose the command, and installs nothing by itself. Download the new file and
-install it as below; your scenes and settings are kept.
+is newer than yours, links to its download page. Nebula installs nothing by
+itself. Download the new file and install it as below; your scenes and
+settings are kept.
+
+The first time you start Nebula it asks whether it may check for updates
+automatically. If you agree, it checks at startup, at most once a day, and
+shows a notice in the status bar when a newer release is out. If you decline,
+it checks only when you choose the command. You can change your answer at any
+time with **Help > Check for updates at startup**.
+
+An automatic check is one HTTPS request to the GitHub API. Nothing about you
+or your scenes is sent, but GitHub sees your IP address.
 
 ## Windows
 

@@ -8,14 +8,14 @@ Status as of 2026-12-18, taken from each round's `PROGRESS.md`, the acceptance r
 - **partly**: at least one task row's status is not done (pending, open, or smoke pending only).
 - **not started**: no implementation work.
 
-Finished rounds are in `done/`, superseded or historical documents in `obsolete/`; rounds 02, 04, 12, 13, 14 and 15 are still open.
+Finished rounds are in `done/`, superseded or historical documents in `obsolete/`; rounds 02, 04, 12, 13, 14, 15 and 16 are still open.
 
 
 
 Finished tasks over listed tasks. A task with a smoke or evidence check still owed is not finished. Round 01 has no plan file and is not counted.
 
 ```
-All       🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜  325/343
+All       🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜  328/346
 
 Round 02  🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜  15/28
 Round 03  🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩  27/27
@@ -31,6 +31,7 @@ Round 12  🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨  26/27
 Round 13  🟩🟩🟩🟩🟩🟩🟩🟨⬜⬜  3/4
 Round 14  🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜  4/5
 Round 15  🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨  7/8
+Round 16  🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩  3/3
 ```
 
 ## Still open across rounds

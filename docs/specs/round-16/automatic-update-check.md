@@ -92,7 +92,8 @@ the next launch, since a failed check does not count as the day's check.
   check start from the same place as the other first-frame work, behind the
   same guard that `--screenshot` already uses.
 - The data folder failing to resolve or to be written disables the feature for
-  the session: no prompt, no check, no error shown.
+  the session: no prompt and no check. The Help menu toggle then says it could
+  not save the setting.
 
 ## Files expected to change
 

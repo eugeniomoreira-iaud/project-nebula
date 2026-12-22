@@ -849,6 +849,7 @@ impl NebulaApp {
             app.set_debug_mode(true);
         }
         app.log_startup();
+        app.start_update_check(&cc.egui_ctx, crate::update::data_dir());
         if app.screenshot.is_none() {
             app.load_layout();
             let (saved, message) = crate::looks::SavedLooks::load(crate::looks::looks_path());
@@ -899,6 +900,15 @@ impl NebulaApp {
             });
         }
         app
+    }
+
+    /// Asks the first-launch question or starts the daily check; automation
+    /// (`--screenshot`, `--render`) never does either.
+    fn start_update_check(&mut self, ctx: &egui::Context, dir: Option<PathBuf>) {
+        if self.screenshot.is_none() && self.render_hook.is_none() {
+            self.update_check
+                .launch(ctx, dir.as_deref(), crate::update::unix_now());
+        }
     }
 
     /// Reads the layout file; a missing one is the default layout. Any other
@@ -2384,6 +2394,26 @@ impl NebulaApp {
                 }
             }
             Command::CheckUpdates => self.update_check.start(ctx),
+            Command::ToggleUpdateCheck => {
+                use crate::update::{save_answer, AutoCheck};
+                // Closes the first-launch dialog so a later "Not now" cannot undo this.
+                self.update_check.asking = false;
+                let next = if self.update_check.auto_on() {
+                    AutoCheck::Off
+                } else {
+                    AutoCheck::On
+                };
+                let saved = self
+                    .update_check
+                    .dir
+                    .as_deref()
+                    .is_some_and(|dir| save_answer(dir, next).is_ok());
+                if saved {
+                    self.update_check.auto_answer = Some(next);
+                } else {
+                    self.edit_tool.message = Some("Could not save the setting".into());
+                }
+            }
             Command::TogglePanel(panel) => {
                 self.toggle_panel(panel);
                 self.layout_dirty = true;
@@ -3225,7 +3255,9 @@ impl eframe::App for NebulaApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let frame_begin = Instant::now();
         self.poll_screenshot(ctx);
-        self.update_check.show(ctx);
+        if let Some(error) = self.update_check.show(ctx) {
+            self.log_event("update_check_failed", serde_json::json!({ "error": error }));
+        }
         #[cfg(target_os = "macos")]
         self.drain_native_menus(ctx);
         if let Some(acceptance) = &mut self.acceptance {
@@ -4482,6 +4514,19 @@ mod tests {
     }
 
     #[test]
+    fn update_question_hides_the_welcome_card() {
+        use egui_kittest::kittest::Queryable;
+        let mut harness = app_harness();
+        harness.state_mut().startup_error = None;
+        harness.state_mut().update_check.asking = true;
+        harness.run();
+        assert!(harness.query_by_label("Drop scans here").is_none());
+        harness.state_mut().update_check.asking = false;
+        harness.run();
+        assert!(harness.query_by_label("Drop scans here").is_some());
+    }
+
+    #[test]
     fn error_toast_offers_destination() {
         use crate::open_jobs::{OpenError, OpenErrorKind};
         use egui_kittest::kittest::Queryable;
@@ -4671,6 +4716,138 @@ mod tests {
         harness.key_press(egui::Key::L);
         harness.run();
         assert_eq!(harness.state().tool, super::Tool::Navigate);
+    }
+
+    fn temp_dir() -> tempfile::TempDir {
+        tempfile::tempdir().unwrap()
+    }
+
+    #[test]
+    fn dialog_buttons_save_and_closing_saves_nothing() {
+        use crate::update::{load_answer, AutoCheck};
+        use egui_kittest::kittest::Queryable;
+        let dir = temp_dir();
+        let mut harness = app_harness();
+        let check = &mut harness.state_mut().update_check;
+        check.dir = Some(dir.path().to_owned());
+        check.asking = true;
+        harness.run();
+        harness.get_by_label("Not now").click();
+        harness.run();
+        assert_eq!(load_answer(dir.path()), Some(AutoCheck::Off));
+        assert!(!harness.state().update_check.asking);
+
+        let fresh = temp_dir();
+        let check = &mut harness.state_mut().update_check;
+        check.dir = Some(fresh.path().to_owned());
+        check.asking = true;
+        harness.run();
+        harness.key_press(egui::Key::Escape);
+        harness.run();
+        assert_eq!(load_answer(fresh.path()), None);
+        assert!(!harness.state().update_check.asking);
+    }
+
+    #[test]
+    fn screenshot_runs_never_ask() {
+        use clap::Parser;
+        let options =
+            crate::diagnostics::LaunchOptions::try_parse_from(["nebula", "--screenshot", "x.png"])
+                .unwrap();
+        let mut shot = egui_kittest::Harness::builder().build_eframe(|cc| {
+            let mut app = super::NebulaApp::launch(cc, options);
+            app.clear_startup_error();
+            app
+        });
+        // `--render` runs set a render hook; a plain app has neither.
+        let mut render = app_harness();
+        render.state_mut().render_hook = Some(("x.png".into(), std::time::Instant::now()));
+        let mut plain = app_harness();
+        for (harness, asks) in [(&mut shot, false), (&mut render, false), (&mut plain, true)] {
+            let ctx = harness.ctx.clone();
+            let dir = temp_dir();
+            harness
+                .state_mut()
+                .start_update_check(&ctx, Some(dir.path().to_owned()));
+            assert_eq!(harness.state().update_check.asking, asks);
+        }
+    }
+
+    /// No cloud loads in a plain test, so this checks the cause instead: the
+    /// dialog is not a modal and shortcuts still run while it is up.
+    #[test]
+    fn dialog_does_not_block_a_command_line_open() {
+        let mut harness = app_harness();
+        harness.state_mut().update_check.asking = true;
+        harness.run();
+        assert!(!harness.state().modal_open());
+        harness.key_press(egui::Key::M);
+        harness.run();
+        assert_eq!(harness.state().tool, super::Tool::Measure);
+        assert!(harness.state().update_check.asking);
+    }
+
+    #[test]
+    fn help_menu_toggle_flips_the_answer_without_checking() {
+        use crate::update::{load_answer, save_answer, AutoCheck};
+        let dir = temp_dir();
+        save_answer(dir.path(), AutoCheck::Off).unwrap();
+        let mut harness = app_harness();
+        harness.state_mut().update_check.dir = Some(dir.path().to_owned());
+        harness.state_mut().update_check.asking = true;
+        let ctx = harness.ctx.clone();
+        let ticked = |harness: &egui_kittest::Harness<'_, super::NebulaApp>| {
+            let model = harness.state().menu_model();
+            let help = model.iter().find(|menu| menu.title == "Help").unwrap();
+            help.rows.iter().find_map(|row| match row {
+                super::menu_model::MenuRow::Item {
+                    command: crate::commands::Command::ToggleUpdateCheck,
+                    checked,
+                    ..
+                } => Some(*checked),
+                _ => None,
+            })
+        };
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert!(!harness.state().update_check.asking);
+        assert_eq!(load_answer(dir.path()), Some(AutoCheck::On));
+        assert_eq!(ticked(&harness), Some(Some(true)));
+        let check = &harness.state().update_check;
+        assert!(check.pending.is_none() && check.auto.is_none());
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert_eq!(load_answer(dir.path()), Some(AutoCheck::Off));
+        assert_eq!(ticked(&harness), Some(Some(false)));
+    }
+
+    #[test]
+    fn help_menu_toggle_without_a_data_folder_says_so() {
+        let mut harness = app_harness();
+        let ctx = harness.ctx.clone();
+        harness
+            .state_mut()
+            .run_command(&ctx, crate::commands::Command::ToggleUpdateCheck);
+        assert_eq!(
+            harness.state().edit_tool.message.as_deref(),
+            Some("Could not save the setting")
+        );
+    }
+
+    #[test]
+    fn notice_shows_tag_and_link() {
+        use egui_kittest::kittest::Queryable;
+        let mut harness = app_harness();
+        let json = r#"{"tag_name":"v9.0.0","html_url":"https://github.com/eugeniomoreira-iaud/project-nebula/releases/tag/v9.0.0"}"#;
+        harness.state_mut().update_check.notice = Some(crate::update::read(json, "0.6.6").unwrap());
+        harness.run();
+        harness.get_by_label("Nebula v9.0.0 is available ·");
+        harness.get_by_label("Download");
+        harness.get_by_label("×").click();
+        harness.run();
+        assert!(harness.state().update_check.notice.is_none());
     }
 
     /// Scene name only: a cloud row needs a cloud, and tests load no data.
