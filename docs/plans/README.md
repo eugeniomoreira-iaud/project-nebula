@@ -8,7 +8,7 @@ Status as of 2026-12-18, taken from each round's `PROGRESS.md`, the acceptance r
 - **partly**: at least one task row's status is not done (pending, open, or smoke pending only).
 - **not started**: no implementation work.
 
-Finished rounds are in `done/`, superseded or historical documents in `obsolete/`; rounds 02, 04, 12, 13, 14, 15 and 16 are still open.
+Finished rounds are in `done/`, superseded or historical documents in `obsolete/`; rounds 02, 04, 12, 13, 14 and 15 are still open.
 
 
 

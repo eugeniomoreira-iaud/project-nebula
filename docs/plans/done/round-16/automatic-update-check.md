@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust, egui/eframe 0.33, `curl` subprocess (existing `update::fetch`), `serde_json`.
 
-**Spec:** [docs/specs/round-16/automatic-update-check.md](../../specs/round-16/automatic-update-check.md)
+**Spec:** [docs/specs/round-16/automatic-update-check.md](../../../specs/done/round-16/automatic-update-check.md)
 
 ## Global Constraints
 
