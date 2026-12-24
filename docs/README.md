@@ -16,6 +16,7 @@ Every spec and plan, what is done and what is still open: [plans/README.md](plan
 | [design/divergences.md](design/divergences.md) | Log of app-versus-design differences and owner rulings |
 | [design/tool-icons.md](design/tool-icons.md) | Tool icons revision 2 (implemented, round 06 plan 02) |
 | [design/brand/](design/brand/) | Nebula mark SVGs, `nebula.ico`, `make_brand.py`; LInA, UFC and funder logos in `institutions/`, from `lina-ufc/lina-design-system` |
+| [design/video/](design/video/GUIA.md) | Promotional Reels: script, decisions, render code and the synthetic Almofala church model (in Portuguese). To resume, start at [HANDOFF.md](design/video/HANDOFF.md); big files are in the Google Drive folder `Nebula - vídeo e modelo de Almofala` |
 
 ## Research and reference
 
