@@ -4,7 +4,7 @@ Temporary file. Delete it when the video is finished. Written 2026-12-24.
 
 `GUIA.md` is the full guide (script, client decisions, visual system, recipes). This file only records the local setup and what is left.
 
-The final film is no longer the one made here. It is `video/nebula-reels/output/final.mp4` (2 min 22 s, real Almofala cloud); see `video/nebula-reels/PLAN.md`. The setup and state below are about the Python version in this folder.
+The final film is no longer the one made here. It is `video/nebula-reels/output/final.mp4` (2 min 17 s, real Almofala cloud); see `video/nebula-reels/PLAN.md`. The setup and state below are about the Python version in this folder.
 
 ## Where things are
 
@@ -58,9 +58,8 @@ The result is `Nebula-completo.mp4`. `exporta.py` (LAZ export) also needs `laspy
 - [ ] Owner watches the full video and lists changes.
 - [ ] Record the narration, then match word and scene timing to it (`GUIA.md`, section 9; for the final film, the times are in `video/nebula-reels/PLAN.md`).
 - [ ] Decide between "laser" and "drone e SLAM" in the narration at 58 s.
-- [ ] Record about 7 s of Nebula on screen, vertical, for 109 to 116 s of the final film. It currently shows a placeholder. Keep the master in `video/nebula-reels/captures/` and a copy in `video/nebula-reels/public/`.
 - [x] Set up the real Almofala survey cloud: done in `video/nebula-reels/`.
-- [ ] Confirm the logo grouping and each institution's usage rules.
+- [ ] Confirm each institution's logo usage rules.
 - [ ] Listen to the provisional soundtrack; keep or replace it.
 - [ ] Check on a phone that the Instagram interface does not cover the tags.
 - [ ] Delete this file.

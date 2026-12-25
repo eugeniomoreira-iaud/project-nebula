@@ -9,10 +9,12 @@ import { Ground, Paint, useAssets } from './parts';
 import type { Assets } from './parts';
 import { clamp, during, IN, IO, keys, land, mix, OUT, smooth, SOFT, V } from './motion';
 
-export const LENGTH = 4263; // frames, 142.1 s
+export const LENGTH = 4098; // frames, 136.6 s
 /** The camera flight lasts HOLD seconds longer than in the other scenes' clock, which waits at REST. real: seconds of the video. */
 const REST = 99.45, HOLD = 4;
-const clock = (real: number) => Math.min(real, Math.max(REST, real - HOLD));
+/** After the list of functions the clock jumps over SKIP seconds, where a screen recording was planned. */
+const LISTED = 105.3, SKIP = 6.3;
+const clock = (real: number) => { const t = Math.min(real, Math.max(REST, real - HOLD)); return t < LISTED - 1e-6 ? t : t + SKIP; };
 const RAD = Math.PI / 180;
 const LIGHT = rgb(C.cr), DARK = rgb(C.tt), TEAL = rgb(C.tq), APRICOT = rgb(C.da), BONE: RGB = [240, 235, 214], EDL = 5; // softer edges than without ambient occlusion
 type V3 = [number, number, number];
@@ -198,8 +200,12 @@ function lines(x: Ctx, t: number, real: number, cam: Cam, c: Cloud) {
     const at = (drone: boolean) => { const m = { x: q[0], y: q[1], z: q[2] }; shift(m, drone, fitting(t), 1 / c.scale); return project(cam, [m.x, m.y, m.z]); }, a = at(true), b = at(false);
     style(x, C.fe, 6, 1 - smooth(t, 65.1, 65.5)); seg(x, a, b, V(u, 0.1, 0.5, OUT)); dot(x, a, 14 * land(u, 14, 0.55)); dot(x, b, 14 * land(u - 0.12, 14, 0.55));
   });
-  const rule = V(t, 71.3, 72.1) * (1 - V(t, 72.8, 73.1, IN));
-  if (rule > 0) { style(x, C.tt, 7); const p = (y: number, z: number) => project(cam, [0.1, y, z]), h = NAVE * rule; seg(x, p(14, 0), p(14, h)); seg(x, p(13.4, 0), p(14.6, 0)); seg(x, p(13.4, h), p(14.6, h)); }
+  const rule = V(t, 71.1, 71.7) * (1 - V(t, 72.8, 73.1, IN));
+  if (rule > 0) {
+    // cream with a dark edge: it reads on the dark nave and on the light page
+    const p = (y: number, z: number) => project(cam, [0.1, y, z]), h = NAVE * rule;
+    for (const [color, w] of [[C.tt, 20], [C.cr, 9]] as const) { style(x, color, w); seg(x, p(14, 0), p(14, h)); seg(x, p(12.9, 0), p(15.1, 0)); seg(x, p(12.9, h), p(15.1, h)); }
+  }
   if (t > 82.9 && t < 85.6) {
     const a = 1 - smooth(t, 85.1, 85.4), l = project(cam, [-9.6, 0, 0]), r = project(cam, [9.6, 0, 0]), top = project(cam, [9.6, 0, 21])[1], y = l[1], u = V(t, 83.3, 84), v = V(t, 83.5, 84.2), X = r[0] + 62;
     style(x, C.tt, 4, a); seg(x, [0, y + 2], [W, y + 2], V(t, 82.9, 83.6));
@@ -273,7 +279,7 @@ type Tone = 'dark' | 'light';
 const TONE = { dark: { fg: C.cr, ac: C.da }, light: { fg: C.tt, ac: C.tf } };
 const TAGS: [number, number, string, Tone][] = [
   [4.2, 31.1, '#NUVEMDEPONTOS', 'dark'], [32, 57.1, '#COMOFUNCIONA', 'dark'], [58.2, 68.7, '#REGISTRO', 'light'], [69, 72.9, '#MEDIÇÃO', 'light'], [73.2, 76.9, '#CLASSIFICAÇÃO', 'light'],
-  [77.2, 81.3, '#COMPARAÇÃO', 'light'], [81.6, 85.3, '#ORTOFOTO', 'light'], [85.6, 97.8, '#RENDER', 'light'], [100.05, 104.9, '#FUNÇÕES', 'dark'], [105.2, 111.6, '#EMUSO', 'dark'], [112.4, 129.9, '#CÓDIGOABERTO', 'dark'],
+  [77.2, 81.3, '#COMPARAÇÃO', 'light'], [81.6, 85.3, '#ORTOFOTO', 'light'], [85.6, 97.8, '#RENDER', 'light'], [100.05, 104.9, '#FUNÇÕES', 'dark'], [112.4, 129.9, '#CÓDIGOABERTO', 'dark'],
 ];
 const TITLES: { t: number; out: number; lines: string[]; tone: Tone; size?: number; top?: number }[] = [
   { t: 4.5, out: 8.6, lines: ['Documentar', 'construções', 'existentes.'], tone: 'dark' },
@@ -295,7 +301,7 @@ const TITLES: { t: number; out: number; lines: string[]; tone: Tone; size?: numb
   { t: 112.7, out: 117.3, lines: ['Livre, aberto', 'e em evolução.'], tone: 'dark' },
   { t: 122.3, out: 999, lines: ['Baixe, teste e conte', 'o que falhou.'], tone: 'dark', top: 950 },
 ];
-const CHIPS: { t: number; out: number; x: number; y: number; icon: string; text: string | ((t: number, c: Cloud) => string); tone: Tone; bg: string; to?: (t: number, c: Cloud) => V3 }[] = [
+const CHIPS: { t: number; out: number; x: number; y: number; icon: string; text: string | ((t: number, c: Cloud) => string); tone: Tone; bg: string; /** Dark leader with a cream edge, for a busy picture. */ edge?: boolean; to?: (t: number, c: Cloud) => V3 }[] = [
   { t: 5.6, out: 8.5, x: 80, y: 1600, icon: 'cube', text: 'Igreja de Almofala, Itarema (CE)', tone: 'dark', bg: C.tt },
   { t: 11.3, out: 12.8, x: 560, y: 1290, icon: 'target', text: 'Posição e cor', tone: 'dark', bg: C.tt, to: () => POINT },
   { t: 17.2, out: 24.2, x: 80, y: 1560, icon: 'cpu', text: 'Memória do computador', tone: 'dark', bg: C.tt, to: undefined },
@@ -311,7 +317,7 @@ const CHIPS: { t: number; out: number; x: number; y: number; icon: string; text:
   { t: 65.6, out: 67.9, x: 80, y: 490, icon: 'target', text: (t) => `Ajuste fino: iteração ${Math.max(1, ITER.filter((s) => t >= s).length)}`, tone: 'light', bg: C.cr },
   { t: 66.4, out: 68.5, x: 80, y: 1560, icon: 'ruler', text: (t, c) => `Escala do drone: ${mix(c.scale, 1, fitting(t).m[4]).toFixed(2).replace('.', ',')}`, tone: 'light', bg: C.cr },
   { t: 67.6, out: 68.6, x: 80, y: 1650, icon: 'target', text: (_, c) => `Erro (RMSE): ${(100 * c.rmse).toFixed(1).replace('.', ',')} cm`, tone: 'light', bg: C.cr },
-  { t: 71.9, out: 72.9, x: 640, y: 1420, icon: 'ruler', text: (_, c) => `Altura: ${metres(NAVE, c)}`, tone: 'light', bg: C.cr, to: () => [0.1, 14, 3] },
+  { t: 71.4, out: 72.9, x: 690, y: 1420, icon: 'ruler', text: (_, c) => `Altura: ${metres(NAVE, c)}`, tone: 'dark', bg: C.tt, edge: true, to: () => [0.1, 14, NAVE / 2] },
   { t: 74.6, out: 76.9, x: 80, y: 500, icon: 'buildings', text: 'Construção', tone: 'light', bg: C.cr, to: () => [-6.9, 2.5, 19] },
   { t: 75.5, out: 76.9, x: 740, y: 740, icon: 'plant', text: 'Vegetação', tone: 'light', bg: C.cr, to: () => [41.4, 18, 6] },
   { t: 75, out: 76.9, x: 700, y: 1480, icon: 'map-trifold', text: 'Solo', tone: 'light', bg: C.cr },
@@ -345,12 +351,12 @@ const Title: React.FC<{ t: number; at: number; out: number; lines: string[]; fg:
     })}</div>)}
   </div>;
 };
-const Chip: React.FC<{ t: number; at: number; out: number; x: number; y: number; icon: string; text: string; color: string; bg: string; ac: string; to?: number[] }> = ({ t, at, out, x, y, icon, text, color, bg, ac, to }) => {
+const Chip: React.FC<{ t: number; at: number; out: number; x: number; y: number; icon: string; text: string; color: string; bg: string; ac: string; edge?: boolean; to?: number[] }> = ({ t, at, out, x, y, icon, text, color, bg, ac, edge, to }) => {
   if (t < at || t > out + 0.3) return null;
   const src = staticFile(`lina/ic_${icon}.png`), mask = `url(${src})`, k = V(t, at + 0.1, at + 0.65, OUT), a = smooth(t, at + 0.1, at + 0.3) * (1 - smooth(t, out, out + 0.26)), l = V(t, at, at + 0.5, OUT);
   const from = [x + 40, to && to[1] < y ? y : y + 66];
   return <>
-    {to && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: a }}><line x1={to[0]} y1={to[1]} x2={mix(to[0], from[0], l)} y2={mix(to[1], from[1], l)} stroke={ac} strokeWidth={3} /><circle cx={to[0]} cy={to[1]} r={9 * l} fill={ac} /></svg>}
+    {to && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: a }}>{(edge ? [[C.cr, 13, 0], [C.tt, 6, 21]] as const : [[ac, 3, 9]] as const).map(([c, w, r]) => <React.Fragment key={c}><line x1={to[0]} y1={to[1]} x2={mix(to[0], from[0], l)} y2={mix(to[1], from[1], l)} stroke={c} strokeWidth={w} /><circle cx={to[0]} cy={to[1]} r={r * l} fill={c} /></React.Fragment>)}{edge && <circle cx={to[0]} cy={to[1]} r={14 * l} fill={C.cr} />}</svg>}
     <div style={{ position: 'absolute', left: x, top: y + 26 * (1 - k), opacity: a, height: 66, boxSizing: 'border-box', padding: '0 24px 0 21px', display: 'flex', alignItems: 'center', gap: 12, border: `3px solid ${color}`, borderRadius: 12, background: bg, font: '36px OutfitLight', color, whiteSpace: 'nowrap' }}>
       <div style={{ width: 44, height: 44, background: color, maskImage: mask, WebkitMaskImage: mask }}><Img src={src} style={{ opacity: 0 }} /></div>{text}
     </div>
@@ -359,7 +365,7 @@ const Chip: React.FC<{ t: number; at: number; out: number; x: number; y: number;
 const Texts: React.FC<{ t: number; cam: Cam; cloud: Cloud }> = ({ t, cam, cloud }) => <>
   {TAGS.map(([a, out, text, own]) => <Tag key={text} t={t} a={a} out={out} text={text} color={TONE[own].ac} />)}
   {TITLES.map((s) => <Title key={s.t} t={t} at={s.t} out={s.out} lines={s.lines} size={s.size} top={s.top} {...TONE[s.tone]} />)}
-  {CHIPS.map((s) => { const q = TONE[s.tone]; return t >= s.t && t < s.out + 0.3 ? <Chip key={s.t + s.icon} t={t} at={s.t} out={s.out} x={s.x} y={s.y} color={q.fg} ac={q.ac} icon={s.icon} text={typeof s.text === 'string' ? s.text : s.text(t, cloud)} bg={s.bg} to={s.to && project(cam, s.to(t, cloud))} /> : null; })}
+  {CHIPS.map((s) => { const q = TONE[s.tone]; return t >= s.t && t < s.out + 0.3 ? <Chip key={s.t + s.icon} t={t} at={s.t} out={s.out} x={s.x} y={s.y} color={q.fg} ac={q.ac} icon={s.icon} text={typeof s.text === 'string' ? s.text : s.text(t, cloud)} bg={s.bg} edge={s.edge} to={s.to && project(cam, s.to(t, cloud))} /> : null; })}
 </>;
 
 // ---------------------------------------------------------------- single scenes
@@ -397,13 +403,6 @@ const List: React.FC<{ t: number }> = ({ t }) => <>{LIST.map(([icon, a, b], i) =
     <div style={{ overflow: 'hidden', font: '38px OutfitLight', whiteSpace: 'nowrap', marginLeft: 100 }}><div style={{ transform: y(0.08) }}>{b}</div></div>
   </div>;
 })}</>;
-const Placeholder: React.FC<{ t: number }> = ({ t }) => {
-  if (t < 105.3 || t >= 112.5) return null;
-  const k = land(t - 105.3, 8, 0.8), src = staticFile('lina/ic_monitor.png');
-  return <div style={{ position: 'absolute', left: 80, top: 250 + 90 * (1 - k), width: 920, height: 1400, boxSizing: 'border-box', borderRadius: 12, border: `3px solid ${C.cr}`, background: C.tf, opacity: smooth(t, 105.3, 105.6), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, font: '36px OutfitLight', color: C.cr }}>
-    <div style={{ width: 44, height: 44, background: C.cr, maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }}><Img src={src} style={{ opacity: 0 }} /></div>Gravação de tela entra aqui
-  </div>;
-};
 const Name: React.FC<{ t: number }> = ({ t }) => <div style={{ position: 'absolute', top: 560, left: 346, font: '196px RobotoSlab', letterSpacing: '-.02em', color: C.cr, overflow: 'hidden', whiteSpace: 'nowrap' }}>
   {[...'nebula'].map((c, i) => <span key={i} style={{ display: 'inline-block', transform: `translateY(${110 * (1 - (t > 121.85 + 0.055 * i ? land(t - 121.85 - 0.055 * i, 10, 0.78) : 0))}%)` }}>{c}</span>)}
 </div>;
@@ -411,13 +410,16 @@ const Name: React.FC<{ t: number }> = ({ t }) => <div style={{ position: 'absolu
 const First: React.FC<{ t: number }> = ({ t }) => t < 31.3 || t > 36.1 ? null : <div style={{ position: 'absolute', top: 205, left: 74, font: '236px RobotoSlab', lineHeight: 1.1, letterSpacing: '-.02em', color: C.cr, overflow: 'hidden', whiteSpace: 'nowrap', paddingRight: 20 }}>
   {[...'nebula'].map((c, i) => <span key={i} style={{ display: 'inline-block', transform: `translateY(${115 * (1 - (t > 31.35 + 0.05 * i ? land(t - 31.35 - 0.05 * i, 10, 0.78) : 0)) - 115 * IN(clamp((t - 35.7 - 0.02 * i) / 0.3))}%)` }}>{c}</span>)}
 </div>;
-const CARDS: [number, number, string, [string, number][]][] = [[130.45, 133.1, 'Desenvolvimento', [['lina', 600], ['ufc', 600]]], [133.1, 135.3, 'Programa', [['doc', 640], ['cc', 700]]], [135.3, 138.2, 'Apoio', [['secult', 640], ['funcap', 600]]]];
+/** The last background is the first one, so that the film can loop. */
+const END = 137.9;
+/** Start, end, title, and each logo with its largest width and height. */
+const CARDS: [number, number, string, [string, number, number][]][] = [[130.45, 133.1, 'Desenvolvimento', [['big_ufc.png', 600, 300], ['lina_bloco.svg', 600, 300]]], [133.1, 135.3, 'Realização', [['big_cc.png', 700, 300], ['big_doc.png', 640, 300]]], [135.3, END, 'Apoio', [['big_secult.png', 640, 300], ['big_funcap.png', 450, 225]]]];
 const Logos: React.FC<{ t: number }> = ({ t }) => <>{CARDS.map(([a, b, title, list]) => {
   if (t < a || t > b) return null;
-  const q = b > 138.1 ? 0 : IN(clamp((t - b + 0.28) / 0.28)), item = (d: number): React.CSSProperties => { const k = V(t, a + d, a + d + 0.65, OUT); return { opacity: smooth(t, a + d, a + d + 0.3) * (1 - q), transform: `translateY(${30 * (1 - k) - 24 * q}px) scale(${1 + 0.02 * (t - a - d)})` }; };
+  const q = IN(clamp((t - b + 0.28) / 0.28)), item = (d: number): React.CSSProperties => { const k = V(t, a + d, a + d + 0.65, OUT); return { opacity: smooth(t, a + d, a + d + 0.3) * (1 - q), transform: `translateY(${30 * (1 - k) - 24 * q}px) scale(${1 + 0.02 * (t - a - d)})` }; };
   return <AbsoluteFill key={title} style={{ alignItems: 'center', justifyContent: 'center', gap: 90 }}>
     <div style={{ font: '42px OutfitBlack', color: C.tt, ...item(0) }}>{title}</div>
-    {list.map(([f, w], i) => <Img key={f} src={staticFile(`logos/big_${f}.png`)} style={{ width: w, maxHeight: 300, objectFit: 'contain', ...item(0.12 + 0.12 * i) }} />)}
+    {list.map(([f, w, h], i) => <Img key={f} src={staticFile(`logos/${f}`)} style={{ width: w, maxHeight: h, objectFit: 'contain', ...item(0.12 + 0.12 * i) }} />)}
   </AbsoluteFill>;
 })}</>;
 
@@ -426,7 +428,7 @@ type Pad = 'tt' | 'tf' | 'cr' | undefined;
 /** A new background spreads from one place of the picture. over: it also covers the points. */
 const SPREAD: { a: number; b: number; pad: Pad; at: V3 | null; over?: boolean }[] = [
   { a: 31.9, b: 33.5, pad: 'tf', at: DOOR }, { a: 57, b: 58.2, pad: 'cr', at: [0, 14, 6] }, { a: 99.5, b: 100.2, pad: 'tt', at: null, over: true },
-  { a: 111.6, b: 112.5, pad: 'tf', at: null, over: true }, { a: 129.9, b: 130.8, pad: undefined, at: null, over: true },
+  { a: 111.6, b: 112.5, pad: 'tf', at: null, over: true }, { a: 129.9, b: 130.8, pad: undefined, at: null, over: true }, { a: END, b: END + 0.9, pad: 'tt', at: null, over: true },
 ];
 /** The three ways to draw the cloud share the picture below the title: daylight up to the first edge, X-ray up to the second, illustration after it. */
 const TOP = 620;
@@ -461,9 +463,8 @@ export const Film: React.FC<{ at?: number }> = ({ at }) => {
     {[x1, x2].map((v, i) => v > 1 && v < W - 1 && <React.Fragment key={i}>{rule(v, H - TOP)}</React.Fragment>)}
     {pad === 'tf' && t >= 112.5 && <><Versions t={t} {...assets} /><Name t={t} /></>}
     {t > 100 && t < 105.3 && !moving && <List t={t} />}
-    {t < 112.6 && <Placeholder t={t} />}
     <First t={t} /><Cores t={t} /><Scale t={t} /><Legend t={t} />
-    {pad !== undefined && <Texts t={t} cam={cam} cloud={cloud} />}
+    {t < 130.8 && <Texts t={t} cam={cam} cloud={cloud} />}
     {moving?.over && <div style={{ position: 'absolute', inset: 0, clipPath: clip }}><Ground pad={moving.pad}>{moving.a === 111.6 && t > 111.75 && <Versions t={t} {...assets} />}</Ground></div>}
     {t >= 130.45 && <Logos t={t} />}
   </Ground>;

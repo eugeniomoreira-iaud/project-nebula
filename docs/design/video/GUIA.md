@@ -31,7 +31,7 @@ Rodar `./monta.sh tudo` gera a v5.
 3. **Paleta turquesa do LInA**, no lugar do azul do Nebula. A troca vale para o vídeo; o repositório do Nebula não foi alterado.
 4. **Dizer que o projeto é aberto e está em evolução constante.**
 5. **Mostrar mais funções** (render e registro inclusive) e uma **lista** das que não são detalhadas.
-6. **Gravação de tela é secundária:** poucos segundos.
+6. **Gravação de tela é secundária:** poucos segundos. Em 25/12/2026 o cliente a retirou do filme final.
 7. **Tags:** pequenas, sempre no canto superior esquerdo, em JetBrains Mono, com fio embaixo.
 8. **Final:** a explicação termina e os logos aparecem em **tela cheia, fundo branco**, em sequência, **agrupados por responsabilidade**. Sem barra de logos.
 9. **Títulos dos cartões de logos não são tags:** fonte pesada, pequena, centralizada, sem fio.
@@ -138,7 +138,7 @@ Cor e opacidade nunca usam mola. Cada palavra entra em damasco, com leve desfoqu
 - "Bilhões" se refere ao levantamento. Não prometa desempenho nessa escala.
 - Todas as cenas anteriores foram mantidas.
 
-**Logos:** Desenvolvimento = LInA e UFC. Programa = Documenta Ceará e Cientista Chefe. Apoio = Secretaria da Cultura do Ceará e FUNCAP. Esse agrupamento é uma proposta e **precisa ser confirmado**, junto com as regras de marca do Governo do Ceará e da FUNCAP.
+**Logos:** Desenvolvimento = LInA e UFC. Programa = Documenta Ceará e Cientista Chefe. Apoio = Secretaria da Cultura do Ceará e FUNCAP. No filme final, por decisão do cliente em 25/12/2026, "Programa" passa a "Realização", e a ordem, de cima para baixo, é: UFC e LInA; Cientista Chefe e Documenta Ceará; Secretaria da Cultura e FUNCAP. **Falta confirmar** as regras de marca do Governo do Ceará e da FUNCAP.
 
 ## 6. A transição para o símbolo (`direta4.py`)
 
@@ -268,8 +268,7 @@ Os arquivos se carregam pela leitura do texto: `film4.py` lê `film3.py`, que l�
 
 - ~~Confirmar se o vídeo fica com Almofala sintética ou com a nuvem real do levantamento.~~ Decidido em 24/12/2026: só a Almofala real, na versão em `video/nebula-reels/`. O vídeo desta pasta continua com a sintética.
 - Gravar a narração. Depois, acertar os tempos das palavras e das cenas pela voz.
-- Fornecer a gravação de tela do Nebula para o quadro 17 (N15), com cerca de 7 s, na vertical ou perto disso. No filme final, ela entra de 109 a 116 s.
-- Confirmar o agrupamento e as regras de uso dos logos.
+- Confirmar as regras de uso dos logos.
 
 **Problemas conhecidos**
 
