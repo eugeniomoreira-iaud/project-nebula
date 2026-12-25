@@ -2,25 +2,27 @@
 
 Este guia é para um agente (ou pessoa) que vai continuar o vídeo sem ter acompanhado a conversa. Ele traz o que foi decidido, por quê, e como refazer cada parte. Situação em 23/12/2026.
 
+> **Filme final:** não é o desta pasta. É `video/nebula-reels/output/final.mp4` (2 min 22 s, com a Almofala real); veja `video/nebula-reels/PLAN.md`. Este guia descreve a versão em Python (v5); os tempos e arquivos abaixo são dela.
+
 > **Fora deste repositório:** os arquivos grandes (nuvens `.npz` e `.laz`, vídeos). Estão no Google Drive do autor, na pasta **`Nebula - vídeo e modelo de Almofala`**, em Meu Drive; o `.npz` é gerado pelo código. Veja `HANDOFF.md` para localizar a pasta e retomar o trabalho. Os logos em `logos/` pertencem às instituições e não são cobertos pela licença do projeto. As fontes mantêm as licenças próprias, em `fonts/`.
 
 ## 1. O que é
 
 - **Produto:** Reels promocional e explicativo do **Nebula**, software de nuvem de pontos de Eugênio Moreira (repositório `eugeniomoreira-iaud/project-nebula`).
-- **Formato:** 1080 × 1920, 30 quadros por segundo, H.264. Duração atual: cerca de 2 min 18 s.
+- **Formato:** 1080 × 1920, 30 quadros por segundo, H.264. Duração da v5: cerca de 2 min 18 s.
 - **Método:** tudo é desenhado por código (Python, C e ffmpeg). Não há editor de vídeo, banco de imagens nem IA generativa de imagem.
 - **Storyboard:** artefato "Nebula: storyboard do vídeo", https://claude.ai/artifact/P4BHiNukGhJVWLuhq881QN (privado; página Reels com 24 quadros e página "Versões: estudo" com as três propostas estudadas para o quadro 18).
 
 | Arquivo entregue | Conteúdo | Situação |
 |---|---|---|
-| `Nebula-completo-v5.mp4` | Vídeo inteiro com a igreja de Almofala sintética e a espiral invertida | **Versão atual** |
+| `Nebula-completo-v5.mp4` | Vídeo inteiro com a igreja de Almofala sintética e a espiral invertida | Última versão desta pasta |
 | `Nebula-completo-v4.mp4` | Mesmo roteiro, com a igreja genérica | Superado |
 | `Nebula-releases-logo-teste-1.mp4` | Teste da passagem direta | Aprovado e usado na v4 e na v5 |
 | `Nebula-completo-v3.mp4` | Vídeo inteiro no roteiro anterior, com a igreja entre os releases e o símbolo | Superado |
 | `Nebula-versoes-teste-4b.mp4` | Variante: o pontilhado vira a espiral | Guardada como alternativa |
 | `Nebula-completo-v1.mp4` e `v2` | Montagens anteriores | Superadas |
 
-Rodar `./monta.sh tudo` gera a versão atual.
+Rodar `./monta.sh tudo` gera a v5.
 
 ## 2. Decisões do cliente (não mudar sem perguntar)
 
@@ -97,7 +99,7 @@ Cor e opacidade nunca usam mola. Cada palavra entra em damasco, com leve desfoqu
 
 ## 5. Roteiro novo: narração e storyboard casados
 
-**Situação:** este é o roteiro em vigor, igual ao storyboard de 24 quadros e ao `Nebula-completo-v5.mp4`. Os tempos são estimados, a 2,5 palavras por segundo. A narração gravada vai definir os finais.
+**Situação:** o texto da narração está em vigor. Os tempos são os do storyboard de 24 quadros e do `Nebula-completo-v5.mp4`; os do filme final estão em `video/nebula-reels/PLAN.md`. Os tempos são estimados, a 2,5 palavras por segundo. A narração gravada vai definir os finais.
 
 **Ordem de montagem:** N01 a N15, depois N17, N18 e N16. A numeração não é contínua: N17 é a espiral, N18 é a transição e N16 são os logos.
 
@@ -189,7 +191,7 @@ Cor e opacidade nunca usam mola. Cada palavra entra em damasco, com leve desfoqu
 
 **Dados:** lista `VS` e total `NC`, lidos do git em 23/12/2026 (até a 0.6.7). Para atualizar, rode `git rev-list --count <versão>` para cada versão. O símbolo tem 903 discos: os números não são iguais, então não diga na narração que cada mudança vira um disco. O total não aparece na tela, porque muda toda semana.
 
-**Variante guardada (4b):** o pontilhado da cena anterior deixa uma grade de 845 pontos, que gira e se fecha na espiral. O código está em `versoes.py` (`python3 versoes.py g`), no ritmo antigo. Não foi levada para o vídeo atual.
+**Variante guardada (4b):** o pontilhado da cena anterior deixa uma grade de 845 pontos, que gira e se fecha na espiral. O código está em `versoes.py` (`python3 versoes.py g`), no ritmo antigo. Não foi levada para a v5.
 
 **Já rejeitado:** igreja em camadas; espiral que cresce do centro com ondas claras; pontos de tamanhos diferentes; releases lentos. Anéis e linha do tempo foram estudados e não escolhidos.
 
@@ -228,7 +230,7 @@ Rode no máximo dois processos de cena por vez. Cada um usa de 2 a 3 GB.
 | `church.py` | igreja genérica anterior; o `almofala.py` ainda usa as funções do início dela |
 | `splat.c`, `r.py` | desenho dos pontos, sombreamento de profundidade e câmera |
 | `k.py` | cores, curvas, texto, tag, etiqueta, codificação |
-| `film4.py` | **cenas N01 a N16 do vídeo atual**: as novas, e as antigas em outro ritmo (classe `Wrap`) |
+| `film4.py` | **cenas N01 a N16 da v5**: as novas, e as antigas em outro ritmo (classe `Wrap`) |
 | `versoes4.py` | espiral das versões, no ritmo do roteiro novo |
 | `direta4.py` | **transição direta da espiral ao símbolo** e convite (N17 e N18) |
 | `anim.py`, `film2.py`, `film3.py` | desenho das cenas antigas, de onde o `film4.py` parte |
@@ -264,9 +266,9 @@ Os arquivos se carregam pela leitura do texto: `film4.py` lê `film3.py`, que l�
 
 **Dependem do cliente**
 
-- Confirmar se o vídeo fica com Almofala sintética ou com a nuvem real do levantamento.
+- ~~Confirmar se o vídeo fica com Almofala sintética ou com a nuvem real do levantamento.~~ Decidido em 24/12/2026: só a Almofala real, na versão em `video/nebula-reels/`. O vídeo desta pasta continua com a sintética.
 - Gravar a narração. Depois, acertar os tempos das palavras e das cenas pela voz.
-- Fornecer a gravação de tela do Nebula para o quadro 17 (N15), com cerca de 7 s, na vertical ou perto disso.
+- Fornecer a gravação de tela do Nebula para o quadro 17 (N15), com cerca de 7 s, na vertical ou perto disso. No filme final, ela entra de 109 a 116 s.
 - Confirmar o agrupamento e as regras de uso dos logos.
 
 **Problemas conhecidos**
@@ -295,7 +297,7 @@ Conferidos no repositório em 23/12/2026, na versão 0.6.7. Confira de novo ante
 
 ## 14. Modelo da igreja de Almofala (`almofala.py`)
 
-**Situação:** é a igreja do vídeo atual (v5). A igreja genérica continua em `church.py`, e as cenas dela, nas versões anteriores do vídeo.
+**Situação:** é a igreja da v5. A igreja genérica continua em `church.py`, e as cenas dela, nas versões anteriores do vídeo.
 
 **O que é:** reprodução sintética da Igreja de Nossa Senhora da Conceição de Almofala (Itarema, CE), escrita em código e transformada em nuvem de pontos. **Não é o levantamento.** Serve de ilustração e não pode ser usada como documentação do edifício.
 

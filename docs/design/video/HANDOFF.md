@@ -4,11 +4,13 @@ Temporary file. Delete it when the video is finished. Written 2026-12-24.
 
 `GUIA.md` is the full guide (script, client decisions, visual system, recipes). This file only records the local setup and what is left.
 
+The final film is no longer the one made here. It is `video/nebula-reels/output/final.mp4` (2 min 22 s, real Almofala cloud); see `video/nebula-reels/PLAN.md`. The setup and state below are about the Python version in this folder.
+
 ## Where things are
 
 - **Code, fonts, logos, guide:** this folder, `docs/design/video/`.
 - **Big files (not in git):** the owner's Google Drive, in the folder **`Nebula - vídeo e modelo de Almofala`**, at the top level of My Drive (UFC/iaud account). It holds:
-  - `Nebula-completo-v5.mp4`: current video.
+  - `Nebula-completo-v5.mp4`: latest video of the Python version.
   - `Almofala-teste-1.mp4`: test video of the church model.
   - `almofala-sintetica-6M.laz`, `almofala-sintetica-800k.laz`, `almofala-sintetica-com-interior-750k.laz`: synthetic church clouds.
   - `GUIA.md`, `GUIA-v5.md` and the code and patch zips: older copies. The files in this repository are the ones to edit.
@@ -26,7 +28,7 @@ The render does not need anything from Drive: `almofala.py` generates the cloud.
 
 ## State
 
-- The full video was rendered on a Mac (Apple clang, Python 3.13) on 2026-12-24. All 4143 frames were compared with `Nebula-completo-v5.mp4` at half size: mean SSIM 0.993, minimum 0.968. Length and audio level also match. The two are equivalent, so the new file was not added to Drive.
+- The video of the Python version (v5) was rendered on a Mac (Apple clang, Python 3.13) on 2026-12-24. All 4143 frames were compared with `Nebula-completo-v5.mp4` at half size: mean SSIM 0.993, minimum 0.968. Length and audio level also match. The two are equivalent, so the new file was not added to Drive.
 - One change to the code delivered with v5: `k.py` line 2 loads fonts from `fonts/` instead of `~/.fonts/`.
 - Scene N15 still shows a placeholder for the screen recording.
 
@@ -54,9 +56,10 @@ The result is `Nebula-completo.mp4`. `exporta.py` (LAZ export) also needs `laspy
 
 - [x] Run the full render and compare it with v5.
 - [ ] Owner watches the full video and lists changes.
-- [ ] Record the narration, then match word and scene timing to it (`GUIA.md`, section 9).
-- [ ] Record about 7 s of Nebula on screen, vertical, for scene N15. It currently shows a placeholder.
-- [ ] Set up the real Almofala survey cloud, after the owner watches the video (`GUIA.md`, section 9). The owner still has to say where the file is.
+- [ ] Record the narration, then match word and scene timing to it (`GUIA.md`, section 9; for the final film, the times are in `video/nebula-reels/PLAN.md`).
+- [ ] Decide between "laser" and "drone e SLAM" in the narration at 58 s.
+- [ ] Record about 7 s of Nebula on screen, vertical, for 109 to 116 s of the final film. It currently shows a placeholder. Keep the master in `video/nebula-reels/captures/` and a copy in `video/nebula-reels/public/`.
+- [x] Set up the real Almofala survey cloud: done in `video/nebula-reels/`.
 - [ ] Confirm the logo grouping and each institution's usage rules.
 - [ ] Listen to the provisional soundtrack; keep or replace it.
 - [ ] Check on a phone that the Instagram interface does not cover the tags.

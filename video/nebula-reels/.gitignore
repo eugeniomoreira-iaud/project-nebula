@@ -1,0 +1,16 @@
+# Large or generated: rebuild with prepare.py, or render again.
+public/*
+!public/fonts/
+!public/logos/
+!public/lina/
+# data/ includes start.json: it holds the site's UTM coordinates and the repository is public.
+data/*
+engine/target/
+renders/
+output/
+assets/
+captures/
+look/
+*.jsonl
+checkpoint_*.json
+render_props.json
